@@ -266,6 +266,21 @@
   .sk-go{font-size:1.6rem !important}
 }
 
+/* short school screens (about 600 to 700 px of room): tighter still, so the Play button is on the screen */
+@media (max-height:700px){
+  #mode-skills .topbar{min-height:42px;margin-bottom:2px}
+  .sk-home{gap:5px;padding:0 0 2px}
+  .sk-home .sk-buddy.big{font-size:2.6rem}
+  .sk-home .sk-bubble{padding:5px 14px;font-size:1.05rem;line-height:1.25}
+  .sk-home .sk-name{font-size:.95rem;padding:.2em .7em}
+  .sk-home .sk-map{gap:7px}
+  .sk-home .sk-tile{padding:4px 6px 2px;border-width:3px 3px 6px}
+  .sk-home .sk-tile .ic{font-size:1.6rem;min-height:1.7rem}.sk-home .sk-tile .nm{font-size:.84rem}.sk-home .sk-tile .st{min-height:.9em;font-size:.75rem}
+  .sk-home .sk-shelf{padding:2px 10px}.sk-home .sk-gemslot{width:1.9rem;height:1.9rem}
+  .sk-home .sk-opts{gap:6px}.sk-home .sk-opts .btn{font-size:.88rem;padding:.25em .65em}
+  .sk-home .sk-go{font-size:1.3rem !important;padding:.12em 1.1em !important;margin-top:0}
+}
+
 /* the Next / Go / Play buttons must always sit above every piece, cursor and picture on the stage */
 .sk-stage .overlay-root{z-index:50}
 

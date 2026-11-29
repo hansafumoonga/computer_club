@@ -100,8 +100,10 @@ function draw() {
     const n = note(i);
     SP.pad(c, PAD_X0 + i * (PAD_W + PAD_GAP), PAD_Y, PAD_W, PAD_H, CC.NOTE_COLORS[n], lit === i, n, CC.KEY_LABEL[ORDER[i]], t);
   }
-  CC.outlineText(c, state === 'intro' ? 'Pattern Pop!' : 'Round ' + round, W / 2, 62, 40, '#ffd23f', 'center');
-  CC.outlineText(c, message || '', W / 2, 118, 26, '#ffffff', 'center');
+  if (!(state === 'intro' && CC.ui.active)) {   // the start screen has its own title: two would sit on top of each other
+    CC.outlineText(c, state === 'intro' ? 'Pattern Pop!' : 'Round ' + round, W / 2, 62, 40, '#ffd23f', 'center');
+    CC.outlineText(c, message || '', W / 2, 118, 26, '#ffffff', 'center');
+  }
   // second-chance hearts
   if (state !== 'intro') { CC.outlineText(c, 'Second chances', 18, 424, 18, '#b7b8de'); for (let i = 0; i < PATTERN_GRACE_RETRIES; i++) SP.heart(c, 190 + i * 28, 418, 22, i < graceLeft); }
   // progress dots for the pattern

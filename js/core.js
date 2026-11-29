@@ -284,7 +284,9 @@ UI.fit = function (el) {
   el = el || (UI.active && UI.active.el); if (!el) return;
   el.style.removeProperty('--u');
   let u = parseFloat(getComputedStyle(el).getPropertyValue('--u')) || 8;
-  for (let i = 0; i < 5 && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1; i++) { u *= Math.max(0.5, (el.clientHeight - 2) / el.scrollHeight); el.style.setProperty('--u', u.toFixed(2) + 'px'); }
+  /* the height the screen needs, from its first part to its last (scrollHeight would miss what spills above a centred screen) */
+  const need = function () { const a = el.firstElementChild, z = el.lastElementChild; if (!a) return 0; const cs = getComputedStyle(el); return Math.max(el.scrollHeight, z.offsetTop + z.offsetHeight - a.offsetTop + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)); };
+  for (let i = 0; i < 8 && el.clientHeight > 0 && need() > el.clientHeight + 1; i++) { u *= Math.max(0.5, (el.clientHeight - 2) / need()); el.style.setProperty('--u', u.toFixed(2) + 'px'); }
 };
 window.addEventListener('resize', function () { UI.fit(); });
 /* ---------- Pause (every game except the free-play piano) ---------- */

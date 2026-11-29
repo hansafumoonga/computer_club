@@ -553,7 +553,10 @@ function mount(host) {
   }
   function scheduleSave() { stateEl.textContent = 'Saving…'; stateEl.className = 'wp-state'; clearTimeout(saveTimer); saveTimer = setTimeout(writeSave, 700); }
   function flush() { if (saveTimer) { clearTimeout(saveTimer); writeSave(); } }
-  function changed() { paginate(); counts(); scheduleSave(); refresh(); }
+  function changed() { paginate(); counts(); scheduleSave(); refreshSoon(); }
+  /* the lit toolbar buttons catch up when typing pauses for a moment: asking the browser for all of them after every key made typing slow */
+  let refreshT = 0;
+  function refreshSoon() { clearTimeout(refreshT); refreshT = setTimeout(function () { if (root.isConnected && !host.hidden) refresh(); }, 150); }
   function load() {
     const d = CC.keep.load(KEY); let ok = false;
     if (d && typeof d === 'object' && typeof d.h === 'string') {
@@ -664,7 +667,7 @@ function mount(host) {
   root.addEventListener('mousedown', function (e) { if (e.target.closest('.wp-b') && !e.target.closest('.wp-dlg') ) e.preventDefault(); if (openPop && !e.target.closest('.wp-pop') && !e.target.closest('.wp-b')) closePop(); });
   root.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); e.stopPropagation(); });
   document.addEventListener('selectionchange', onSelection);
-  function onSelection() { if (host.hidden || !root.isConnected) return; if (sel()) { remember(); clearTimeout(onSelection.r); onSelection.r = setTimeout(refresh, 40); } }
+  function onSelection() { if (host.hidden || !root.isConnected) return; if (sel()) { remember(); refreshSoon(); } }
   nameIn.addEventListener('input', function () { S.name = nameIn.value; scheduleSave(); }); nameIn.addEventListener('blur', function () { nameIn.value = DF.safeName(nameIn.value, 'My document'); S.name = nameIn.value; });
   btnNew.addEventListener('click', newDoc); btnPrint.addEventListener('click', printDoc);
   btnDl.addEventListener('click', function () {

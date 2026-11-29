@@ -59,6 +59,7 @@ function chooser() {
     grid.appendChild(b);
   });
   ov.el.insertBefore(grid, ov.el.querySelector('.o-btns')); markSel(ov.el);
+  CC.ui.fit(ov.el);                                           // shrink to fit again now the levels are in, so Play is never below the screen
 }
 function markSel(el) { el.querySelectorAll('.lvl-btn').forEach(function (b) { b.classList.toggle('cur', +b.dataset.i === chooserSel); }); }
 

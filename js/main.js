@@ -151,7 +151,7 @@ CC.goMenu = showMenu;
 
 /* the landing page: one card per year */
 (function buildYearCards() {
-  const box = $('year-cards');
+  const box = $('year-cards'); box.textContent = '';        // (the "Loading..." words go)
   Object.keys(YEARS).forEach(function (n, i) {
     const b = document.createElement('button'); b.className = 'year-card'; b.style.setProperty('--c', YEAR_COLORS[i]); b.dataset.year = n; b.setAttribute('aria-label', 'Year ' + n);
     b.innerHTML = '<span class="yk">' + n + '</span><span class="yn">Year ' + n + '</span>';

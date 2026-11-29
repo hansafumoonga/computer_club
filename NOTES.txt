@@ -318,3 +318,18 @@ TYPE A LETTER FOR YEARS 2 AND 3 (js/letter_young.js)
   - Each year's certificate needs every one of its lessons. Year 3's lessons are new, so a Year 3 learner who had finished the old five will see the new ones as not done.
   - Fixed here too: a lesson picture with a list in it took the lesson's own lines (js/lab.js now writes them in '.txt ul'). This had shown on the Years 4 to 6 'Lists' slide.
     css/lab.css styles only '.txt' lists as lesson points, so a list inside a picture looks like a list on a page.
+
+EASE OF USE AND SMOOTHNESS (from the full check of November 2026; keep these when changing the lesson games)
+  - Nothing may take the cursor away from the child's work: the lesson bar's buttons and messages keep it (js/lab.js), a click beside the letter page keeps or puts it on the page,
+    and TAB stays on the page (ESC then TAB leaves, for keyboard users; in a table TAB moves between cells). Test with real key presses: after the light bulb, the speaker, a zoom
+    button or a click beside the page, the next key must still type.
+  - "See the lesson again" shows the lesson over the level and comes back to it (L.lesson with over:); it must never restart the level. The restart button asks for a second
+    click once there is work. While a lesson is shown over a level, its checks and hints are paused (api.st.peek).
+  - CTRL + S and CTRL + P are caught on the whole window while a letter lesson is on screen. The preview and save windows take the keyboard; ESC closes them.
+  - The print preview is the printed page: 794 by 1123 px (A4), 18 mm margins, letter sizes in points (forFile()). Keep .wl-prev .pg and .wl-printpage the same.
+  - In a task, two spaces around words mark what to type or change: it is shown boxed (L.mark). Never leave a space before a comma or full stop in a task.
+  - A task must state every rule its check uses (for example "3 words or more").
+  - Do not ask the browser for toolbar states (queryCommandState) on every key: both word processors do it after a short pause. Doing it per key made typing several times slower.
+  - Style names are shared by the whole site: keep short names inside their own screen (.wl-b .li, not .li; Slice and Pop also uses .li).
+  - A start or level screen that adds content after CC.ui.show() must call CC.ui.fit() again, or its buttons can fall off a short screen.
+  - Check layouts at 1366 x 650, 1280 x 600 and 1024 x 650 (school screens once the browser bar is taken off), including every pop-up.
