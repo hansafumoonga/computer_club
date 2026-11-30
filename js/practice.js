@@ -92,12 +92,15 @@ function makeArea(o) {
   const S = new Core.Session(o.words); if (o.mode === 'time') S.endOnLast = false;
   const wrap = el('div', 'pr-area');
   const live = el('div', 'pr-live'); const tLeft = el('span', 'pr-stat timer'), tWpm = el('span', 'pr-stat'), tAcc = el('span', 'pr-stat'); live.appendChild(tLeft); live.appendChild(tWpm); live.appendChild(tAcc);
-  const hint = el('div', 'pr-starthint', o.hint || 'Start typing to begin  \u00b7  Esc to restart');
+  const under = el('div', 'pr-starthint'), hint = el('span', null, o.hint || 'Start typing to begin');
+  const redo = el('button', 'btn pr-redo', '\u21ba Restart', { type: 'button', title: 'Start again (or press Esc)' });   // a tablet keyboard may have no Esc key
+  redo.addEventListener('mousedown', function (e) { e.preventDefault(); }); redo.addEventListener('click', function () { redo.blur(); if (o.onRestart) o.onRestart(); });
+  under.appendChild(hint); under.appendChild(redo);
   const box = el('div', 'pr-textbox'), view = el('div', 'pr-view'), inner = el('div', 'pr-text');
   const cap = el('input', 'pr-capture', null, { type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Typing area. The test starts when you begin typing.' });
   const focusMsg = el('div', 'pr-focusmsg', 'Click here to continue typing');
   view.appendChild(inner); box.appendChild(view); box.appendChild(focusMsg); box.appendChild(cap);
-  wrap.appendChild(live); wrap.appendChild(box); wrap.appendChild(hint);
+  wrap.appendChild(live); wrap.appendChild(box); wrap.appendChild(under);
   const els = []; let timer = 0, finished = false;
   function addWord(i) {
     const w = S.words[i], we = { w: el('span', 'w'), chars: [], extras: [], sp: el('span', 'sp', ' ') };
@@ -152,6 +155,7 @@ function makeArea(o) {
   });
   cap.addEventListener('focus', function () { wrap.classList.remove('blurred'); }); cap.addEventListener('blur', function () { if (!finished) wrap.classList.add('blurred'); });
   box.addEventListener('mousedown', function () { setTimeout(function () { cap.focus(); }, 0); });
+  box.addEventListener('click', function () { cap.focus(); });   // straight from the tap: a tablet only moves the keyboard to a field this way
   function relayout() { if (!finished) place(); }
   paint(0); hud(); wrap.classList.add('blurred');
   requestAnimationFrame(function () { place(); });
@@ -268,7 +272,8 @@ function renderTab(arg) {
 function build() {
   root.innerHTML = ''; root.className = 'pr';
   root.appendChild(el('h1', 'pr-title', '⌨️ Practice')); root.appendChild(el('p', 'pr-sub', 'Typing for everyone'));
-  if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 700) root.appendChild(el('p', 'pr-note', 'Best on a computer with a keyboard.', { role: 'note' }));
+  const touch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  if (touch || window.innerWidth < 700) root.appendChild(el('p', 'pr-note', touch ? 'On a tablet, you need a keyboard.' : 'Best on a computer with a keyboard.', { role: 'note' }));
   const tabs = el('div', 'group-tabs pr-tabs', null, { role: 'tablist', 'aria-label': 'Practice' });
   TABS.forEach(function (x) {
     const b = el('button', 'group-tab', null, { type: 'button', role: 'tab', id: 'pr-tab-' + x.id, 'aria-controls': 'pr-panel' }); b.dataset.tab = x.id;

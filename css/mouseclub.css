@@ -1,5 +1,5 @@
 /* mouseclub.css - Mouse Club, Year 1 (every rule starts with mc- so nothing else is touched). Same deep indigo look as the rest of Tech Explorers. */
-.mc-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:16px;overflow:hidden;
+.mc-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);height:calc(100dvh - 96px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);border-radius:16px;overflow:hidden;
   background:var(--bg,#15163a);color:var(--ink,#f5f4ff);box-shadow:0 0 0 4px #3a3e8a,0 14px 30px rgba(0,0,0,.4);--u:8px;margin:4px 0}
 .mc-stage .overlay-root{z-index:80}
 .mc-root{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column}
@@ -150,7 +150,7 @@
 /* the mouse picture only lights up the button to use; it carries no words */
 
 /* certificate */
-.mc-cert{width:min(100%,calc((100vh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;line-height:0}
+.mc-cert{width:min(100%,calc((100vh - 280px) * 1.414));width:min(100%,calc((100dvh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;line-height:0}
 .mc-cert svg{width:100%;height:auto;display:block}
 .mc-certwrap>*{flex:none}
 .mc-root>.mc-certwrap{min-height:min-content}

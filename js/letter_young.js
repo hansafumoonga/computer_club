@@ -24,7 +24,7 @@ function caretLine(a) {
   let n = s && s.rangeCount && page.contains(s.anchorNode) ? s.anchorNode : null;
   while (n && n !== page && !(n.nodeType === 1 && /^(DIV|P|LI|TD)$/.test(n.tagName))) n = n.parentNode;
   if (!n) return '';
-  const t = n.innerText.replace(/\u00A0/g, ' ').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  const t = n.innerText.replace(/\u00A0/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
   return t[t.length - 1] || '';
 }
 /* the same, but '' for a line that was already on the page (the learner has not written it) */

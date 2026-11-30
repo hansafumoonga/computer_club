@@ -42,7 +42,8 @@
 .pr-focusmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:1.15rem;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);pointer-events:none}
 .pr-area.blurred .pr-text{filter:blur(4px);opacity:.55}
 .pr-area.blurred:not(.done) .pr-focusmsg{display:flex}
-.pr-starthint{margin-top:10px;color:var(--ink-dim);text-align:center}
+.pr-starthint{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin-top:10px;color:var(--ink-dim);text-align:center}
+.pr-redo{font-size:.9rem;padding:.25em .8em;border-bottom-width:4px}
 
 /* the result */
 .pr-result{padding:4px 0 6px}
@@ -74,7 +75,7 @@
 .pr-hud .btn.ico{font-size:1.2rem;padding:.2em .55em}
 .pr-hud .btn.off{opacity:.45}
 .pr-hud .pr-extra{margin-left:auto}
-.pr-rainfield{flex:none;height:clamp(320px,calc(100vh - 360px),540px)}
+.pr-rainfield{flex:none;height:clamp(320px,calc(100vh - 360px),540px);height:clamp(320px,calc(100dvh - 360px),540px)}
 .pr-rainover{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(10,12,40,.55)}
 .pr-rainmsg{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 16px}
 .pr-rainbig{font-size:clamp(3rem,12vw,7rem);font-weight:bold;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.4)}

@@ -333,3 +333,17 @@ EASE OF USE AND SMOOTHNESS (from the full check of November 2026; keep these whe
   - Style names are shared by the whole site: keep short names inside their own screen (.wl-b .li, not .li; Slice and Pop also uses .li).
   - A start or level screen that adds content after CC.ui.show() must call CC.ui.fit() again, or its buttons can fall off a short screen.
   - Check layouts at 1366 x 650, 1280 x 600 and 1024 x 650 (school screens once the browser bar is taken off), including every pop-up.
+
+TABLETS WITH KEYBOARDS, AND SMALL SCREENS (November 2026; keep these)
+  - The typing and keyboard activities must work with a keyboard and no mouse (buttons are tapped). Activities that practise the mouse have mouse: true in MODES
+    (js/main.js); their cards say "Needs a mouse" on a screen that is only touched: (hover: none) and (pointer: coarse). Do NOT add finger stand-ins for right-click,
+    double-click or dragging: that would take away the skill.
+  - Every new Type a Letter or Number Grid step needs a keyboard route (its ok() should check the result). The line under the instruction comes from L.keyTip (js/lab.js),
+    chosen by the words drag, double-click, right-click, fill handle, "select the/it/them" and CTRL: use them when you write steps.
+  - Many tablet keyboards have no Esc, Home, End, F-keys or forward Delete: anything that uses Esc also needs a button.
+  - A tablet may type curly quotes (Smart Punctuation): letter checks read them as straight ones, and both spreadsheets straighten them in formulas. The letter page and
+    the grid's boxes ask the tablet not to capitalise or correct by itself.
+  - Heights use 100vh followed by 100dvh (the height really visible under a tablet browser's bars). Keep both; print rules use only vh.
+  - Typing boxes under 16px make iPad Safari zoom the page: keep them 16px or more on touch screens (css/style.css has the list of small drop-downs).
+  - Header: from 1180px the name and the menu share one row; below that the seven menu buttons sit in one even row (four to a row under 600px). Never position the header
+    over the page. Check the home page at 1366 x 650, 1024 x 530, an iPad sideways (1024 x 695) and upright (768 x 950), and a phone (375 x 680).

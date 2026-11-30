@@ -28,7 +28,7 @@ function build(body, api, year, lv) {
       '<div class="wl-grp tbl">' + b('rowAdd', '＋ Row', 'Add a row to the table', 'tx') + b('colAdd', '＋ Column', 'Add a column to the table', 'tx') + '<i class="brk"></i>' + b('tableDelete', '🗑️ Delete table', 'Delete the table', 'tx') + '<span class="gl">Table</span></div>' +
       '<div class="wl-grp file">' + b('print', '🖨️', 'Print (Ctrl+P)') + '<span class="gl">File</span></div>' +
     '</div><div class="wl-ruler" aria-hidden="true"></div>' +
-    '<div class="wl-desk"><div class="wl-page" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="your page"></div></div>' +
+    '<div class="wl-desk"><div class="wl-page" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" role="textbox" aria-multiline="true" aria-label="your page"></div></div>' +
     '<div class="wl-stat"><span>Page 1 of 1</span><span class="w"></span><span class="sv">Not saved</span><span class="zm"><button type="button" data-z="-1" aria-label="zoom out">−</button><b>100%</b><button type="button" data-z="1" aria-label="zoom in">+</button></span></div></div>';
   const q = function (s) { return body.querySelector(s); }, bar = q('.wl-wrap'), page = q('.wl-page'), stat = q('.wl-stat');
   page.innerHTML = lv.html || '<div><br></div>';
@@ -37,7 +37,8 @@ function build(body, api, year, lv) {
   const base = parseFloat(getComputedStyle(page).fontSize);   // this is "12 point" on the page
 
   /* ---------- reading the page (used by the steps) ---------- */
-  const text = function () { return page.innerText.replace(/\u00A0/g, ' '); };
+  /* a tablet's "smart punctuation" may curl a typed apostrophe or quotation mark: the checks read them as the plain ones */
+  const text = function () { return page.innerText.replace(/\u00A0/g, ' ').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'); };
   const has = function (t) { return text().toLowerCase().replace(/\s+/g, ' ').indexOf(t.toLowerCase()) >= 0; };
   const count = function (t) { return text().toLowerCase().split(t.toLowerCase()).length - 1; };
   const lines = function () { return text().split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); };

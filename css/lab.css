@@ -30,6 +30,7 @@
 .lb-msg{flex:none;text-align:center;padding:8px 14px;border-radius:16px;background:linear-gradient(160deg,#2f3590,#1f2150);border:3px solid #4a50a8;transition:background .2s,border-color .2s}
 .lb-msg .say{display:block;font-size:clamp(1.1rem,2.4vw,1.6rem);color:#fff}
 .lb-msg .sub{display:block;font-style:normal;font-size:clamp(.85rem,1.6vw,1.05rem);color:var(--ink-dim,#b7b8de);min-height:1.2em}
+.lb-msg .kt{display:block;margin-top:2px;font-size:.88rem;line-height:1.35;color:#ffe9a8}   /* tablets: the keyboard way */
 .lb-msg.good{background:linear-gradient(160deg,#1f5a46,#173a36);border-color:#3f9a63}
 .lb-msg.bad{background:linear-gradient(160deg,#6a2a3a,#40182a);border-color:#d9534f}
 .lb-help{flex:none;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:7px 14px;border-radius:14px;background:#fff8d9;color:#1f2a55;border:3px solid #ffd23f;animation:lbHelp .35s ease-out}
@@ -293,7 +294,7 @@
 .lb-certrow .btn[disabled]{opacity:.6;cursor:default;font-size:1rem}
 
 /* ---------- more room: these games are whole programs, so they use the full width of the screen ---------- */
-#stage-parts,#stage-letter,#stage-grid,#stage-network{width:min(100%,1680px);height:calc(100vh - 78px);max-height:calc(100vh - 78px)}
+#stage-parts,#stage-letter,#stage-grid,#stage-network{width:min(100%,1680px);height:calc(100vh - 78px);height:calc(100dvh - 78px);max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px)}
 .lb-play{gap:6px;padding:6px 8px}
 .lb-msg{padding:5px 14px;border-radius:14px}
 .lb-msg .say{font-size:clamp(1.05rem,2vw,1.45rem)}

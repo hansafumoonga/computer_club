@@ -1,5 +1,5 @@
 /* builder.css - Builder Club (every rule starts with bd- so nothing else is touched) */
-.bd-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px #3a3e8a,0 14px 30px rgba(0,0,0,.4);--u:8px;margin:4px 0;}
+.bd-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);height:calc(100dvh - 96px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);border-radius:16px;overflow:hidden;box-shadow:0 0 0 4px #3a3e8a,0 14px 30px rgba(0,0,0,.4);--u:8px;margin:4px 0;}
 .bd-stage .overlay-root{z-index:50}
 .bd-root{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column}
 .bd-root>*{margin:auto 0;min-height:0}
@@ -97,7 +97,7 @@
 
 /* certificate */
 .bd-certwrap .bd-note{margin:0;font-size:.85rem}
-.bd-cert{width:min(100%,calc((100vh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;line-height:0}
+.bd-cert{width:min(100%,calc((100vh - 280px) * 1.414));width:min(100%,calc((100dvh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;line-height:0}
 .bd-cert svg{width:100%;height:auto;display:block}
 
 @media (max-width:760px){

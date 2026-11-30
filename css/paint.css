@@ -1,5 +1,5 @@
 /* paint.css - the stage frame used by every painting program, and the picture chooser of Paint Studio (rules start with pt-) */
-.pt-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:16px;overflow:hidden;
+.pt-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);height:calc(100dvh - 96px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);border-radius:16px;overflow:hidden;
   background:var(--bg,#15163a);box-shadow:0 0 0 4px #3a3e8a,0 14px 30px rgba(0,0,0,.4);--u:8px;margin:4px 0;color:var(--ink,#f5f4ff)}
 .pt-stage .overlay-root{z-index:50}
 .pt-root{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column}

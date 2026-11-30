@@ -139,7 +139,8 @@ function rewardScreen() {   // every notes shortcut used: offer the reward pictu
 function clipFlash() { S.el.clipBox.classList.remove('flash'); void S.el.clipBox.offsetWidth; S.el.clipBox.classList.add('flash'); }
 
 /* ---------- what each shortcut really does in the notes ---------- */
-function needSel() { say('Select a word first (double-click it)'); }
+function selectKeys() { return S.os === 'mac' ? '⌥ Shift →' : 'Ctrl Shift →'; }   /* the keyboard way to select a word, for a computer or a tablet keyboard */
+function needSel() { say('Select a word first: double-click it, or press ' + selectKeys()); }
 const OPS = {
   all: function () { S.anchor = 0; S.caret = S.doc.length; setSel(0, S.doc.length); drawCaret(); finish('all'); },
   copy: function () { const s = getSel(); if (!s || s.a === s.b) { needSel(); return; } S.clip = copyDoc(S.doc.slice(s.a, s.b)); render(); setSel(s.a, s.b); clipFlash(); finish('copy'); },
@@ -298,7 +299,7 @@ function show() {
   const under = el('div', 'sh-under'); main.appendChild(under);
   S.el.keys = el('div', 'sh-keys'); S.el.keys.innerHTML = '<span>…</span>'; under.appendChild(S.el.keys);
   S.el.clipBox = el('div', 'sh-clip'); S.el.clipBox.innerHTML = '<span>📋</span> <b class="ct">empty</b>'; S.el.clipText = S.el.clipBox.querySelector('.ct'); under.appendChild(S.el.clipBox);
-  S.el.msg = el('div', 'sh-msg', 'Double-click a word, then try a shortcut'); main.appendChild(S.el.msg);
+  S.el.msg = el('div', 'sh-msg', 'Select a word (double-click it, or ' + selectKeys() + '), then try a shortcut'); main.appendChild(S.el.msg);
   const r = $root(); r.innerHTML = ''; r.appendChild(w); render(); refresh();
 }
 

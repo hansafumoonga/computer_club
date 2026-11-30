@@ -135,6 +135,8 @@ Book.prototype.inGrid = function (r, c) { return Number.isInteger(r) && Number.i
 Book.prototype.setEntry = function (si, r, c, text) {
   if (!this.inGrid(r, c) || !this.sheets[si]) return { ok: false, msg: 'That cell is outside the sheet.' };
   text = cleanText(text);
+  /* a tablet's "smart punctuation" turns a typed " into “ or ”: in a formula they mean the plain quotation mark */
+  if (text.charAt(0) === '=') { if (text.indexOf('"') < 0) text = text.replace(/[“”„]/g, '"'); text = text.replace(/[‘’]/g, "'"); }
   const cur = this.getCell(si, r, c), fmt = cur ? this.styles[cur.s].fmt : undefined, pr = Fm.parseEntry(text, fmt);
   if (text.length > LIM.str) return { ok: false, msg: 'That is too much text for one cell.' };
   if (pr.k === 'formula') {

@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mode-card .ds{color:var(--ink-dim);font-size:.9rem;text-align:center}
 
 /* ---- canvas stage (aspect ratio locked in CSS; no JS sizing) ---- */
-.stage{position:relative;aspect-ratio:16/9;width:min(calc(100% - 6px),calc((100vh - 108px) * 16 / 9));background:#15163a;
+.stage{position:relative;aspect-ratio:16/9;width:min(calc(100% - 6px),calc((100vh - 108px) * 16 / 9));width:min(calc(100% - 6px),calc((100dvh - 108px) * 16 / 9));background:#15163a;
   border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #3a3e8a;margin:3px;flex:none;--u:8px}
 .stage canvas{display:block;width:100%;height:100%}
 .overlay-root{position:absolute;inset:0;pointer-events:none}
@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @media (max-width:700px){.topbar .hint{display:none}}
 
-.stage.with-kbd{width:min(calc(100% - 6px),calc((100vh - 274px) * 16 / 9))}
+.stage.with-kbd{width:min(calc(100% - 6px),calc((100vh - 274px) * 16 / 9));width:min(calc(100% - 6px),calc((100dvh - 274px) * 16 / 9))}
 
 /* ---- v2: chunky kid-friendly buttons, picture-first overlays ---- */
 .btn{border-radius:18px;border-width:3px;border-bottom-width:6px;padding:.6em 1.1em;font-size:1.05rem}
@@ -117,7 +117,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mode-card{width:200px;padding:20px 12px;border-width:5px;border-bottom-width:9px;border-radius:28px}
 .mode-card .ic{font-size:4.4rem}
 .mode-card .ds{display:none}
-.foot{font-size:1.6rem}
 .topbar h2{font-size:clamp(1.3rem,2.8vw,1.9rem)}
 
 /* ---- word search ---- */
@@ -146,18 +145,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mode-card .ic{font-size:5.4rem}
 .mode-card .nm{font-size:1.5rem}
 
-/* ---- v3: landing page ---- */
-.landing{position:relative;overflow:hidden;justify-content:flex-start;background:radial-gradient(ellipse at 50% 0%,#2d2f78 0%,#15163a 60%) }
-.drift{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.drift i{position:absolute;bottom:-60px;font-style:normal;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:22px;color:#1a1b3f;
-  background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.4);opacity:.35;animation:floatUp var(--d) linear infinite;animation-delay:var(--w)}
-@keyframes floatUp{0%{transform:translateY(0) rotate(-8deg)}100%{transform:translateY(-115vh) rotate(10deg)}}
-.logo{margin:4vh 0 2vh;display:flex;flex-direction:column;gap:10px;align-items:center;position:relative;z-index:1}
-.logo-row{display:flex;gap:7px;flex-wrap:nowrap}
-.kcl{width:clamp(34px,7.2vw,70px);height:clamp(40px,8.4vw,82px);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,4.8vw,48px);font-weight:900;color:#1a1b3f;
-  background:linear-gradient(var(--c),var(--c2));box-shadow:0 8px 0 rgba(0,0,0,.35),inset 0 4px 0 rgba(255,255,255,.45);border:3px solid rgba(26,27,63,.75);animation:bounceKey 3.2s ease-in-out infinite;animation-delay:var(--i)}
-@keyframes bounceKey{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.landing .foot{margin-top:auto;position:relative;z-index:1;opacity:.7}
 #screen-menu{background:radial-gradient(ellipse at 50% 0%,#2d2f78 0%,#15163a 60%)}
 #screen-menu .mode-cards{margin-top:4vh}
 .mode-card{background:linear-gradient(#272a63,#1b1d4d);position:relative}
@@ -205,11 +192,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.xmas{border-color:#6bcb77;border-bottom-color:#2e9e45}
 .btn.xmas.on{background:linear-gradient(#ff7a8a,#e03a50);color:#fff;border-color:#ffd9de}
 
-/* ---- small windows: the big keycap title still fits on one line, and overlays never spill out of the stage ---- */
-@media (max-width:480px){
-  .kcl{width:clamp(26px,7.8vw,70px);height:clamp(32px,9.4vw,82px);font-size:clamp(17px,5.2vw,48px);border-radius:10px}
-  .logo-row{gap:4px}
-}
+/* overlays never spill out of the stage */
 .overlay{overflow:hidden}
 
 /* ---- piano: everything (songs, modes, keys, recorder) fits one screen ---- */
@@ -231,25 +214,142 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* every pop-up screen (intro, pause, level complete, try again) sits above everything else on the stage */
 .overlay-root{z-index:10}
 
-/* ---- landing page: one card per year ---- */
-.year-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;width:min(900px,94vw);margin-top:2vh;position:relative;z-index:1}
-.year-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 16px;border-radius:30px;border:6px solid var(--c);border-bottom-width:11px;background:linear-gradient(#272a63,#1b1d4d);color:var(--ink);transition:transform .12s}
-.year-card:hover{transform:translateY(-8px) scale(1.03)}
-.year-card:active{transform:translateY(2px)}
-.year-card .yk{width:78px;height:78px;border-radius:20px;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:900;color:#1a1b3f;text-shadow:0 2px 0 rgba(255,255,255,.3)}
-.year-card .yn{font-size:1.6rem;font-weight:900;letter-spacing:.02em}
-.year-card .yi{font-size:1.5rem;letter-spacing:.12em;white-space:nowrap}
-.mode-card .tg{margin-top:4px;font-size:.72rem;font-weight:bold;padding:.15em .8em;border-radius:99px;background:rgba(255,255,255,.1);color:var(--ink-dim);text-align:center}
-@media (max-width:700px){.year-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
-@media (max-height:720px){.year-card{padding:10px 10px 8px;gap:4px}.year-card .yk{width:52px;height:52px;font-size:2rem;border-radius:14px}.year-card .yn{font-size:1.2rem}.year-card .yi{font-size:1.15rem}.year-cards{gap:14px}}
-
-/* ---- Home / About menu and the About page ---- */
-.top-nav{display:flex;gap:10px;z-index:3}
-.landing .top-nav{position:absolute;top:12px;right:16px}
-.top-nav .btn{font-size:1rem;padding:.45em 1em}
+/* ---- the top of the home, How to use, About, Author, Practice and Tools pages ----
+   Wide screens: the name at the left, the menu in one row at the right.
+   Tablets: the name on its own row, then the seven menu buttons in one even row, picture above word. On the home page the big name
+   below does the naming, so the small one is left out there.
+   Phones: the same buttons, four to a row.
+   The header always takes its own space, so nothing can slide under it. */
+.site-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;width:100%;max-width:1240px;flex:none;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px;color:var(--ink);cursor:pointer;flex:none}
+.brand .bcircle{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3e8a,#1b1d4d);border:3px solid #6a6fd0;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.brand .bmark{width:34px;height:34px;display:block}
+.brand:hover .bcircle{border-color:var(--accent)}
+.brand .bname{margin-left:6px;font-family:'Comic Sans MS','Chalkboard SE','Comic Neue',cursive;font-size:1.25rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.top-nav{display:flex;gap:8px;z-index:3}
+.top-nav .btn{display:inline-flex;align-items:center;justify-content:center;gap:.3em;font-size:1rem;padding:.45em .8em;white-space:nowrap}
 .top-nav .btn.on{background:var(--accent);color:#1a1b3f;border-color:#fff3b0}
-.about{align-items:center;gap:14px;padding-top:12px}
-.about .top-nav{align-self:flex-end}
+.top-nav .qr-btn{background:var(--accent);color:#1a1b3f;border-color:#fff3b0}
+.top-nav .qr-btn:hover{background:#ffe27a}
+@media (max-width:1179px){
+  .site-head{flex-direction:column;align-items:stretch}
+  .brand{align-self:flex-start}
+  .landing .brand{display:none}
+  .top-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%}
+  .top-nav .btn{flex-direction:column;gap:2px;padding:6px 2px 4px;min-height:52px;font-size:clamp(.74rem,1.7vw,.92rem);line-height:1.15;border-radius:14px;border-bottom-width:5px;white-space:normal;text-align:center}
+  .top-nav .ni{font-size:1.45em;line-height:1.1}
+}
+@media (max-width:599px){
+  .top-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1179px) and (max-height:600px){
+  .top-nav .btn{min-height:44px;padding:3px 2px 2px}
+  .top-nav .ni{font-size:1.2em}
+}
+
+/* ---- the home page ---- */
+.landing{position:relative;overflow-x:hidden;overflow-y:auto;justify-content:flex-start;background:radial-gradient(ellipse at 50% 0%,#2d2f78 0%,#15163a 60%)}
+.landing>*{flex-shrink:0}
+/* keys float up the two sides and fade away before they reach the menu and the name */
+.drift{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 34%,#000 70%);mask-image:linear-gradient(to bottom,transparent 34%,#000 70%)}
+.drift i{position:absolute;bottom:-60px;font-style:normal;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:22px;color:#1a1b3f;
+  background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.4);opacity:.3;animation:floatUp var(--d) linear infinite;animation-delay:var(--w)}
+@keyframes floatUp{0%{transform:translateY(0) rotate(-8deg)}100%{transform:translateY(-115vh) rotate(10deg)}}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(8px,3vh,34px)}
+/* the keycap name: its size follows both the width and the height of the screen, so the year cards stay in view */
+.logo{margin:0;--k:clamp(28px,min(7.4vw,8.4vh),70px);display:flex;flex-direction:column;gap:calc(var(--k)*.2);align-items:center}
+.logo-row{display:flex;gap:calc(var(--k)*.1);flex-wrap:nowrap}
+.kcl{width:var(--k);height:calc(var(--k)*1.16);border-radius:calc(var(--k)*.2);display:flex;align-items:center;justify-content:center;font-size:calc(var(--k)*.68);font-weight:900;color:#1a1b3f;
+  background:linear-gradient(var(--c),var(--c2));box-shadow:0 calc(var(--k)*.11) 0 rgba(0,0,0,.35),inset 0 calc(var(--k)*.06) 0 rgba(255,255,255,.45);border:3px solid rgba(26,27,63,.75);animation:bounceKey 3.2s ease-in-out infinite;animation-delay:var(--i)}
+@keyframes bounceKey{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (min-width:900px) and (max-height:760px){
+  .logo{--k:clamp(28px,min(5.4vw,8.4vh),60px);flex-direction:row;gap:calc(var(--k)*.5)}   /* short wide screens: TECH EXPLORERS on one line */
+}
+.tagline{margin:clamp(14px,2.6vh,26px) 8px 0;font-size:clamp(1rem,2.1vw,1.3rem);font-weight:bold;color:var(--ink)}
+.pick{position:relative;z-index:1;margin:clamp(10px,2.4vh,26px) 0 clamp(8px,1.6vh,16px);font-size:clamp(1.05rem,2vw,1.3rem);color:var(--accent);text-shadow:0 2px 0 #0c0d26}
+
+/* the year cards: number and name, what the year practises, and pictures of four of its games */
+.year-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.7vw,20px);width:min(960px,100%);position:relative;z-index:1}
+.year-card{--pic:38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;padding:14px 10px 12px;border-radius:26px;border:5px solid var(--c);border-bottom-width:10px;background:linear-gradient(#2a2d6a,#1b1d4d);color:var(--ink);transition:transform .12s}
+.year-card:hover{transform:translateY(-6px) scale(1.02)}
+.year-card:active{transform:translateY(2px)}
+.year-card .yh{display:flex;align-items:center;gap:10px}
+.year-card .yk{width:54px;height:54px;flex:none;border-radius:15px;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:2.1rem;font-weight:900;color:#1a1b3f;text-shadow:0 2px 0 rgba(255,255,255,.3)}
+.year-card .yn{font-size:1.45rem;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+.year-card .yf{display:flex;align-items:center;justify-content:center;min-height:2.6em;font-size:.98rem;line-height:1.3;text-align:center}
+.year-card .yp{display:flex;justify-content:center;gap:6px;min-height:var(--pic)}   /* the pictures are drawn a moment later: their space waits for them */
+.year-card .yp .gicon{width:var(--pic);height:var(--pic);display:block}
+.year-card .yc{font-size:.82rem;color:var(--ink-dim)}
+.boot-wait{grid-column:1 / -1;text-align:center;color:var(--ink-dim);font-size:1.2rem;margin:24px 0}   /* until the year buttons are drawn */
+@media (min-width:1180px) and (max-height:820px){   /* wide and short (most school laptops): all six years in one row */
+  .year-cards{grid-template-columns:repeat(6,minmax(0,1fr));width:min(1240px,100%);gap:12px}
+  .year-card{--pic:32px;padding:12px 5px 10px;border-radius:22px}
+  .year-card .yh{gap:7px}
+  .year-card .yk{width:42px;height:42px;font-size:1.65rem;border-radius:12px}
+  .year-card .yn{font-size:1.18rem}
+  .year-card .yf{font-size:.88rem}
+  .year-card .yp{gap:3px}
+}
+@media (max-width:760px){
+  .year-card{--pic:30px}
+  .year-card .yk{width:44px;height:44px;font-size:1.7rem;border-radius:12px}
+  .year-card .yn{font-size:1.22rem}
+  .year-card .yf{font-size:.9rem}
+  .year-card .yp{gap:4px}
+}
+@media (max-width:560px){
+  .year-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:480px){   /* phones: the pictures and the count make way, so all six years stay in view */
+  .year-card .yp,.year-card .yc{display:none}
+  .tagline{font-size:.95rem}
+}
+@media (max-width:420px){
+  .year-card{padding:10px 4px 8px;border-width:4px;border-bottom-width:8px}
+  .year-card .yh{gap:6px}
+  .year-card .yk{width:36px;height:36px;font-size:1.35rem;border-radius:10px}
+  .year-card .yn{font-size:1.08rem}
+}
+@media (max-height:760px){
+  .year-card{gap:5px;padding-top:10px;padding-bottom:8px}
+  .year-card .yf{min-height:2.5em}
+}
+@media (max-height:760px) and (max-width:1179px){   /* a tablet held sideways: tighter, so the whole page fits */
+  .hero{margin-top:15px}   /* the title keys bob up 6px: they must still clear the menu */
+  .tagline{margin-top:10px;font-size:1.05rem}
+  .pick{margin:8px 0}
+  .year-card .yc{display:none}
+  .trust{margin-top:8px}
+  .landing .foot{padding-top:8px}
+}
+@media (max-height:620px){   /* very short screens: the pictures and the count make way, so all six years stay in view */
+  .hero{margin-top:15px}
+  .tagline,.year-card .yp,.year-card .yc,.trust{display:none}
+  .pick{margin:8px 0 6px}
+  .year-card{gap:3px;padding-top:8px;padding-bottom:6px}
+  .year-card .yk{width:40px;height:40px;font-size:1.55rem;border-radius:12px}
+  .year-card .yf{min-height:0;font-size:.86rem}
+  .landing .foot{padding-top:8px}
+}
+/* three plain facts, and one line about the device this is */
+.trust{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:clamp(10px,2.4vh,24px) 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--ink-dim)}
+.trust li{padding:.25em .85em;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.landing .foot{position:relative;z-index:1;margin:auto 0 0;padding:clamp(10px,2.4vh,26px) 12px 10px;font-size:1rem;line-height:1.4;text-align:center}
+.foot.on-tablet,.foot.on-phone{display:none}
+.touch-only{display:none}
+/* a tablet or a phone: the screen is the only pointer it has (a laptop with a touch screen and a mouse does not match) */
+@media (hover:none) and (pointer:coarse){
+  .foot.on-computer{display:none}
+  .foot.on-tablet{display:block}
+  .touch-only{display:block}
+}
+@media (hover:none) and (pointer:coarse) and (max-width:599px){
+  .foot.on-tablet{display:none}
+  .foot.on-phone{display:block}
+}
+
+/* ---- How to use, About and Author ---- */
+.about{align-items:center;gap:14px;padding-top:8px}
 .about-card{width:min(760px,100%);background:var(--panel);border:4px solid #3a3e8a;border-radius:24px;padding:24px 28px 28px;line-height:1.55;font-size:1.08rem}
 .about-card h2{margin:0 0 6px;font-size:clamp(1.6rem,4vw,2.3rem);color:var(--accent);text-shadow:0 3px 0 #0c0d26}
 .about-card h3{margin:20px 0 6px;font-size:1.25rem}
@@ -260,56 +360,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .about-me .who span{color:var(--ink-dim);font-size:.95rem}
 .about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px !important}
 .about-links .btn{font-size:1.05rem}
-@media (max-width:600px){.about-me{flex-direction:column}.landing .top-nav{position:static;margin:6px 0 -4px}}
-
-.landing .logo{margin-top:70px}
+@media (max-width:600px){.about-me{flex-direction:column}.about-card{padding:18px 16px 22px;font-size:1rem}}
 .about-card .contact{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .about-card .contact a{color:var(--accent);font-weight:bold;word-break:break-all}
 .about-card p a:not(.btn){color:var(--accent);font-weight:bold;text-decoration:underline;text-underline-offset:3px}
 .about-card p a:not(.btn):hover,.about-card p a:not(.btn):focus-visible{color:#fff}
-@media (max-height:700px){.landing .logo{margin-top:62px}}
-@media (max-width:600px){.landing .logo{margin-top:10px}}
 a.btn{color:var(--ink);text-decoration:none}
 a.btn.primary{color:#1a1b3f}
-
-.top-nav{flex-wrap:wrap;justify-content:flex-end}
 .about-card ul,.about-card ol{margin:.4em 0;padding-left:1.4em}
 .about-card li{margin:.35em 0}
-.landing .foot{font-size:1.05rem;opacity:.85;text-align:center;padding:0 12px 8px}
-
-/* ---- site header: small logo at the left, menu at the right ---- */
-.site-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;position:relative;z-index:3}
-.landing .site-head{position:absolute;top:12px;left:16px;right:16px;width:auto}
-.landing .top-nav,.about .top-nav{position:static;align-self:auto}
-.brand{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px;color:var(--ink);cursor:pointer}
-.brand .bname{margin-left:8px;font-family:'Comic Sans MS','Chalkboard SE','Comic Neue',cursive;font-size:1.25rem;font-weight:700;letter-spacing:.01em}
-@media (max-width:600px){.landing .site-head{position:static;margin-top:6px}.brand .bname{font-size:1rem}}
-@media (max-width:1180px){.landing .site-head{position:static;margin-top:6px}.landing .logo{margin-top:14px}}   /* below this width the menu can take two rows: it must have its own space */
-/* short screens: smaller title keys, set clear of the menu (they bob up and down) */
-@media (max-height:700px){.landing .logo{margin-top:72px}.landing .kcl{width:clamp(34px,7.2vw,58px);height:clamp(40px,8.4vw,68px);font-size:clamp(22px,4.8vw,40px)}}
-@media (max-height:700px) and (max-width:1180px){.landing .logo{margin-top:12px}}
-.boot-wait{grid-column:1 / -1;text-align:center;color:var(--ink-dim);font-size:1.2rem;margin:24px 0}   /* until the year buttons are drawn */
-
-/* cleaner year cards: just the number and the year; and more room above the note */
-.year-card{padding:22px 14px 20px;gap:10px}
-.year-card .yk{width:92px;height:92px;font-size:3.6rem;border-radius:24px}
-.year-card .yn{font-size:1.7rem}
-.landing .foot{margin-top:auto;padding-top:34px;padding-bottom:18px}
-@media (max-height:720px){.year-card{padding:12px 10px 10px}.year-card .yk{width:56px;height:56px;font-size:2.2rem;border-radius:16px}.year-card .yn{font-size:1.25rem}.landing .foot{padding-top:20px}}
-
-/* the small Tech Explorers mark sits in a round badge */
-.brand .bcircle{display:flex;align-items:center;justify-content:center;gap:3px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3e8a,#1b1d4d);border:3px solid #6a6fd0;box-shadow:0 4px 0 rgba(0,0,0,.35)}
-
-/* ---- mobile friendly: the landing page scrolls, and the notes sit under the cards ---- */
-.landing{overflow-x:hidden;overflow-y:auto}
 @supports (height:100dvh){html,body{height:100dvh}}
-.phone-note{display:none;position:relative;z-index:1;width:min(900px,94vw);margin:0 0 6px;padding:10px 14px;border-radius:14px;background:rgba(255,210,63,.14);border:2px solid var(--accent);color:var(--ink);font-size:.95rem;line-height:1.45;text-align:center}
-@media (max-width:820px),(pointer:coarse){.phone-note{display:block}}
-@media (max-width:700px){.landing .logo{max-width:100%}}
 
-.top-nav .qr-btn{background:var(--accent);color:#1a1b3f;border-color:#fff3b0}
-.top-nav .qr-btn:hover{background:#ffe27a}
-
+.mode-card .tg{margin-top:4px;font-size:.72rem;font-weight:bold;padding:.15em .8em;border-radius:99px;background:rgba(255,255,255,.1);color:var(--ink-dim);text-align:center}
 .mode-card .tg.cert{background:rgba(255,210,63,.18);color:var(--accent)}
 
 /* ---- the two groups at the top of each year menu ---- */
@@ -327,7 +389,47 @@ a.btn.primary{color:#1a1b3f}
 .mode-card .tg.start{background:#6bcb77;color:#12351c}
 /* How to use and About: plain, normal-weight writing */
 #screen-howto .about-card,#screen-howto .about-card *,#screen-about .about-card,#screen-about .about-card *{font-weight:normal}
-/* the logo: the monitor mark at the top left of every screen */
-.brand .bmark{width:36px;height:36px;display:block}
-.brand:hover .bcircle{border-color:var(--accent)}
-.topbar>:first-child 
+
+/* ---- the level tabs of a year menu: pills on wide screens, one even row on tablets, two to a row on phones ---- */
+@media (max-width:1199px){
+  #group-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;max-width:780px}
+  #group-tabs .group-tab{position:relative;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:6px 4px 5px;border-radius:18px;font-size:clamp(.8rem,1.9vw,.95rem);line-height:1.15;text-align:center}
+  #group-tabs .group-tab .gi{font-size:1.35em}
+  #group-tabs .group-tab .gc{position:absolute;top:4px;right:6px;font-size:.75em}
+}
+@media (max-width:599px){
+  #group-tabs{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px}
+  #group-tabs .group-tab{flex-direction:row;justify-content:flex-start;gap:6px;padding:7px 10px;border-radius:99px;text-align:left}
+  #group-tabs .group-tab .gn{flex:1;min-width:0}
+  #group-tabs .group-tab .gc{position:static}
+  #group-tabs .group-tab:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (max-width:560px){   /* phones: two game cards to a row */
+  #screen-menu .mode-cards{gap:10px;width:100%;margin-top:12px}
+  #screen-menu .mode-card{width:calc(50% - 5px);padding:12px 6px 10px;border-width:4px;border-bottom-width:7px;border-radius:22px}
+  #screen-menu .mode-card .ic{font-size:3.2rem}
+  #screen-menu .mode-card .nm{font-size:1rem;line-height:1.2;text-align:center}
+}
+/* on a tablet or phone, the games that need a mouse say so */
+.mode-card .tg.mouse{display:none;background:rgba(255,122,138,.16);color:#ffc3cb;box-shadow:inset 0 0 0 1px rgba(255,122,138,.5)}
+@media (hover:none) and (pointer:coarse){.mode-card .tg.mouse{display:inline-block}}
+
+/* ---- tablets ---- */
+button,a.btn,.mode-card,.year-card,.group-tab{touch-action:manipulation}   /* quick taps never zoom the page */
+@media (pointer:coarse){select.wl-font,select.wl-size,select.ng-fn,select.wp-sel-ctl,select.sh-sel,input.sh-ref{font-size:16px !important}}   /* under 16px, iPad Safari zooms the whole page when the box is chosen */
+.words-right{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;width:100%}
+.wh-keys{margin:0;max-width:420px;text-align:center;font-size:.95rem;line-height:1.35;color:var(--accent)}
+@media (pointer:coarse){   /* on a touch screen the round level buttons and the Windows / Mac switch are big enough to tap */
+  .overlay .o-levels button{width:max(calc(var(--u)*3.2),28px);height:max(calc(var(--u)*3.2),28px)}
+  .sh-osb{min-height:30px;min-width:56px}
+}
+@media (max-width:820px){.wh-list{justify-content:center}}
+/* a game picture on a screen taller than it is wide (a tablet held upright) sits in the middle, not stuck at the top */
+.mode>.stage{margin-top:auto;margin-bottom:auto}
+.mode>.stage.with-kbd{margin-bottom:3px}
+.mode>.kbd{margin-bottom:auto}
+@media (orientation:portrait) and (min-width:600px){
+  .kbd{gap:6px;margin-top:14px}
+  .kbd .kr{gap:6px}
+  .kbd .kc{width:clamp(34px,6.4vw,54px);height:clamp(34px,6.4vw,54px);font-size:1.05rem;border-radius:10px}
+}

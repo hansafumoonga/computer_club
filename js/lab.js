@@ -116,6 +116,25 @@ L.lesson = function (cfg) {   // { root, slides: [{ h, p: [lines], art (html), s
   cfg.root.appendChild(w); show(); setTimeout(function () { if (w.isConnected) w.focus(); }, 60);
 };
 
+/* ---------- the keyboard way to do a mouse step, for a tablet keyboard (Type a Letter and Number Grid only: their steps
+   check the result, so every one of them can be done with the keys) ---------- */
+L.keyTip = function (game, s) {
+  if (game !== 'letter' && game !== 'grid') return '';
+  const text = [s.say, s.sub].concat(s.tip || []).join(' ');
+  const apple = /Mac|iPad|iPhone/i.test(navigator.platform || ''), cmd = apple ? '⌘' : 'CTRL';
+  const out = [];
+  if (game === 'grid') {
+    if (/fill handle|small square/i.test(text)) out.push('No mouse? Tap the cell, press ' + cmd + ' + C, hold SHIFT and press the arrow keys to the last cell, then press ' + cmd + ' + V.');
+    else if (/\bdrag|press on|press and hold/i.test(text)) out.push('No mouse? Tap the first cell, then hold SHIFT and press the arrow keys.');
+    else if (/double-click/i.test(text)) out.push('No mouse? Tap the cell, type the whole new entry and press ENTER.');
+  } else {
+    if (/right-click|right mouse button/i.test(text)) out.push('No mouse? Tap the page, put the cursor after the red word with the arrow keys, delete it with ⌫ and type it correctly.');
+    else if (!/picture/i.test(text) && /double-click|\bdrag|press just before|\bselect (the|it|them)\b/i.test(text)) out.push('No mouse? Tap the page, move with the arrow keys, then hold SHIFT and press the arrow keys to select.');   // (a picture is chosen with a tap)
+  }
+  if (apple && /\bCTRL\b/.test(text)) out.push('On this keyboard, use ⌘ (Command) where it says CTRL.');
+  return out.join(' ');
+};
+
 /* ---------- one level ---------- */
 const IDLE_MS = 25000;
 L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level number), speak (read aloud), voiceButton (read when asked), lesson (slides, title...), build(body, api), onHome, onDone(stars) }
@@ -124,14 +143,17 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
   p.innerHTML = '<div class="lb-top"><button type="button" class="btn lb-back" title="Levels" aria-label="levels">🗺️</button><b class="lb-lv"></b><span class="lb-dots"></span>' +
     (cfg.lesson ? '<button type="button" class="btn lb-book" title="See the lesson again" aria-label="see the lesson again">📖</button>' : '') + (cfg.speak ? '<button type="button" class="btn lb-voice" title="Say it again" aria-label="say it again">🔊</button>' : cfg.voiceButton ? '<button type="button" class="btn lb-voice" title="Read it to me" aria-label="read it to me">🔊</button>' : '') +
     '<button type="button" class="btn lb-again" title="Start this level again" aria-label="start this level again">↺</button><button type="button" class="btn lb-tipb" title="How do I do it?" aria-label="how do I do it">💡</button></div>' +
-    '<div class="lb-msg"><b class="say"></b><i class="sub"></i></div><div class="lb-help" hidden></div><div class="lb-body"></div>';
+    '<div class="lb-msg"><b class="say"></b><i class="sub"></i><small class="kt" hidden></small></div><div class="lb-help" hidden></div><div class="lb-body"></div>';
   cfg.root.innerHTML = ''; cfg.root.appendChild(p);
   const q = function (s) { return p.querySelector(s); }, msg = q('.lb-msg'), help = q('.lb-help');
   q('.lb-lv').textContent = 'Level ' + cfg.n + ' · ' + cfg.lv.title;
   const st = { i: 0, miss: 0, tips: 0, locked: false, dead: false, peek: false, work: false, sure: false, idle: 0, flash: 0, timer: 0 };
   const cur = function () { return steps[st.i]; };
   function dots() { q('.lb-dots').innerHTML = steps.map(function (x, k) { return '<i class="' + (k < st.i ? 'd' : k === st.i ? 'c' : '') + '"></i>'; }).join(''); }
-  function show() { const s = cur(); if (!s) return; st.sure = false; msg.classList.remove('good', 'bad', 'hint'); L.mark(msg.querySelector('.say'), s.say); L.mark(msg.querySelector('.sub'), s.sub || ''); }
+  /* on a tablet with a keyboard and no mouse: how to do this step with the keys */
+  const keysOnly = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  function keyTip(s) { const kt = msg.querySelector('.kt'), t = keysOnly && s ? L.keyTip(cfg.keys, s) : ''; kt.textContent = t; kt.hidden = !t; }
+  function show() { const s = cur(); if (!s) return; st.sure = false; msg.classList.remove('good', 'bad', 'hint'); L.mark(msg.querySelector('.say'), s.say); L.mark(msg.querySelector('.sub'), s.sub || ''); keyTip(s); }
   function arm() { clearTimeout(st.idle); st.idle = setTimeout(function () { if (st.dead || !p.isConnected) return; if (!st.locked && !CC.ui.active && !document.hidden) tip(true); arm(); }, IDLE_MS); }   /* stops by itself once the level is gone */
   function tip(auto) {
     const s = cur(); if (!s || st.locked) return;
@@ -148,7 +170,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
   }
   function good() {
     const s = cur(); st.locked = true; clearTimeout(st.idle); clearTimeout(st.flash); help.hidden = true; L.sfx('good');
-    msg.classList.remove('bad', 'hint'); msg.classList.add('good'); msg.querySelector('.say').textContent = '✔ ' + (s.win || 'Well done!'); msg.querySelector('.sub').textContent = '';
+    msg.classList.remove('bad', 'hint'); msg.classList.add('good'); msg.querySelector('.say').textContent = '✔ ' + (s.win || 'Well done!'); msg.querySelector('.sub').textContent = ''; keyTip(null);
     if (cfg.speak) L.say(s.win || 'Well done!');
     const d = q('.lb-dots').children[st.i]; if (d) d.className = 'd';
     const last = st.i >= steps.length - 1;
@@ -255,7 +277,7 @@ L.game = function (g) {   // { id, icon, title, sub, color, stage(), root(), lev
     if (S.api) S.api.stop(); S.api = null;
     const teach = typeof lv.teach === 'function' ? lv.teach(S.year) : lv.teach, speak = g.speak ? g.speak(S.year) : false;
     if (teach && teach.length && !skip) { L.lesson({ root: g.root(), slides: teach, title: 'Level ' + n + ' · ' + lv.title, speak: speak, nudge: g.nudge ? g.nudge(S.year) : false, onHome: home, onDone: function () { start(lv, true); } }); return; }
-    S.api = L.play({ onApi: function (a) { S.api = a; }, root: g.root(), stage: g.stage(), lv: lv, n: n, speak: g.speak ? g.speak(S.year) : false, voiceButton: g.voiceButton ? g.voiceButton(S.year) : false, build: function (body, api) { lv.build(body, api, S.year); }, onHome: home,
+    S.api = L.play({ onApi: function (a) { S.api = a; }, root: g.root(), stage: g.stage(), lv: lv, n: n, keys: g.id, speak: g.speak ? g.speak(S.year) : false, voiceButton: g.voiceButton ? g.voiceButton(S.year) : false, build: function (body, api) { lv.build(body, api, S.year); }, onHome: home,
       lesson: teach && teach.length ? { slides: teach, title: 'Level ' + n + ' · ' + lv.title, speak: speak, nudge: g.nudge ? g.nudge(S.year) : false } : null,
       onDone: function (stars) {
         S.prog.done[lv.id] = true; S.prog.stars[lv.id] = Math.max(S.prog.stars[lv.id] || 0, stars); L.save(g.id, S.year, S.prog);

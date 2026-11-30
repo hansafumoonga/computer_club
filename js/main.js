@@ -3,8 +3,8 @@
 'use strict';
 const app = CC.app;
 
-const MODES = {
-  skills:   { icon: '🗺️', name: 'Click & Type Quest', desc: 'Learn the mouse and keyboard', color: '#ff7ac8', cert: true },
+const MODES = {   // mouse: true = it practises the mouse, so a tablet or phone is told it needs one
+  skills:   { mouse: true, icon: '🗺️', name: 'Click & Type Quest', desc: 'Learn the mouse and keyboard', color: '#ff7ac8', cert: true },
   fruit:    { icon: '🍉', name: 'Slice & Pop',   desc: 'Press the letter to slice or pop!', color: '#ff6b86' },
   words:    { icon: '🔤', name: 'Word Hunt',     desc: 'Find the computer words', color: '#22c6c6' },
   jump:     { icon: '🏃', name: 'Jump Over!',    desc: 'Jump over obstacles, duck under bees', color: '#ffd23f' },
@@ -13,21 +13,21 @@ const MODES = {
   commando: { icon: '🤖', name: 'Commando Run',  desc: 'Run, jump and blast the bots', color: '#a77bff' },
   pattern:  { icon: '🎵', name: 'Pattern Pop!',  desc: 'Watch, listen and copy', color: '#22c6c6' },
   /* Builder Club has two doors; each year gets the one that suits it (the same game, opened on the right door) */
-  mouseclub: { icon: '🖱️', name: 'Mouse Club', desc: 'Move, click, drag and scroll, one skill at a time', color: '#22b8cf', cert: true },
-  buildclick: { icon: '🏗️', name: 'Click & Build', desc: 'Click, drag and build a car, a house, a city!', color: '#22b8cf', cert: true, mode: 'builder', args: { door: 'click' } },
+  mouseclub: { mouse: true, icon: '🖱️', name: 'Mouse Club', desc: 'Move, click, drag and scroll, one skill at a time', color: '#22b8cf', cert: true },
+  buildclick: { mouse: true, icon: '🏗️', name: 'Click & Build', desc: 'Click, drag and build a car, a house, a city!', color: '#22b8cf', cert: true, mode: 'builder', args: { door: 'click' } },
   buildtype:  { icon: '🏗️', name: 'Type & Build',  desc: 'Type the word to build a car, a house, a city!', color: '#ff7a45', cert: true, mode: 'builder', args: { door: 'type' } },
   magic:    { icon: '✨', name: 'Magic Mix',     desc: 'Watch colours mix and paint a picture', color: '#ffb52e' },
-  art:      { icon: '🖌️', name: 'Art Studio',    desc: 'Brushes, shapes, stamps and more', color: '#ff7a45' },
-  scene:    { icon: '🖼️', name: 'Scene Maker',   desc: 'Drag, arrange and paint a scene', color: '#22b8cf' },
-  design:   { icon: '🎛️', name: 'Design Studio', desc: 'Layers, text, symmetry and more tools', color: '#ff7a45' },
-  magiclab: { icon: '🔮', name: 'Magic Lab',     desc: 'Kaleidoscopes, spirals and colour harmony', color: '#a77bff' },
+  art:      { mouse: true, icon: '🖌️', name: 'Art Studio',    desc: 'Brushes, shapes, stamps and more', color: '#ff7a45' },
+  scene:    { mouse: true, icon: '🖼️', name: 'Scene Maker',   desc: 'Drag, arrange and paint a scene', color: '#22b8cf' },
+  design:   { mouse: true, icon: '🎛️', name: 'Design Studio', desc: 'Layers, text, symmetry and more tools', color: '#ff7a45' },
+  magiclab: { mouse: true, icon: '🔮', name: 'Magic Lab',     desc: 'Kaleidoscopes, spirals and colour harmony', color: '#a77bff' },
   shortcuts:{ icon: '⚡', name: 'Shortcut Lab',  desc: 'Learn keyboard shortcuts that really work', color: '#a77bff' },
-  desktop:  { icon: '🪟', name: 'Desktop Skills', desc: 'Windows, folders and files, like a real computer', color: '#4d8dff', cert: true },
-  paint:    { icon: '🎨', name: 'Paint Studio',  desc: 'Colour animals, houses, cars and more', color: '#ff7ac8' },
-  parts:    { icon: '🖥️', name: 'Parts of a Computer', desc: 'Name the parts, plug them in and power on', color: '#4d8dff', cert: true },
+  desktop:  { mouse: true, icon: '🪟', name: 'Desktop Skills', desc: 'Windows, folders and files, like a real computer', color: '#4d8dff', cert: true },
+  paint:    { mouse: true, icon: '🎨', name: 'Paint Studio',  desc: 'Colour animals, houses, cars and more', color: '#ff7ac8' },
+  parts:    { mouse: true, icon: '🖥️', name: 'Parts of a Computer', desc: 'Name the parts, plug them in and power on', color: '#4d8dff', cert: true },
   letter:   { icon: '📝', name: 'Type a Letter', desc: 'A real word processor', color: '#ff7a45', cert: true },
   grid:     { icon: '🔢', name: 'Number Grid',   desc: 'A real spreadsheet with formulas and charts', color: '#3fa84f', cert: true },
-  network:  { icon: '🌐', name: 'Network Builder', desc: 'Join computers with a switch and a router', color: '#22c6c6', cert: true },
+  network:  { mouse: true, icon: '🌐', name: 'Network Builder', desc: 'Join computers with a switch and a router', color: '#22c6c6', cert: true },
   typing:   { icon: '⌨️', name: 'Typing Club',   desc: 'Race, pop balloons, beat the boss, catch the rain', color: '#5ac8ff', cert: true }
 };
 /* THE LEARNING PATH: every game in the order a learner needs the skills, from the very first one to the hardest.
@@ -66,6 +66,15 @@ const YEAR_LEVELS = {
   '6': { b: ['typing', 'desktop'], m: ['letter', 'design'], a: ['shortcuts', 'grid'], p: ['network', 'magiclab'] }
 };
 const YEAR_COLORS = ['#ff5c72', '#ff9f45', '#ffd23f', '#6bcb77', '#22c6c6', '#a77bff'];
+/* on the home page, each year says in one line what it practises and shows four of its games */
+const YEAR_INFO = {
+  '1': ['Mouse and keyboard basics', ['mouseclub', 'buildclick', 'paint', 'fruit']],
+  '2': ['Typing words and a first letter', ['buildtype', 'words', 'letter', 'blaster']],
+  '3': ['Letters, folders and networks', ['letter', 'desktop', 'network', 'scene']],
+  '4': ['Typing, shortcuts and spreadsheets', ['typing', 'shortcuts', 'grid', 'design']],
+  '5': ['Documents, formulas and networks', ['letter', 'grid', 'network', 'magiclab']],
+  '6': ['Spreadsheets, design and shortcuts', ['grid', 'design', 'shortcuts', 'commando']]
+};
 const $ = function (id) { return document.getElementById(id); };
 /* which music plays where (the piano has none: you ARE the music). Level games pick their own stage tune on top of this. */
 const MUSIC = { mouseclub: 'gentle', skills: null, desktop: 'gentle', fruit: 'fruit', words: 'words', jump: 'jump', blaster: 'blaster', commando: 'commando', pattern: 'pattern', piano: null, typing: null, shortcuts: null, magiclab: 'words', design: 'words', magic: 'words', art: 'words', scene: 'words', paint: 'words', buildclick: 'words', buildtype: 'words', parts: 'gentle', network: 'gentle', letter: null, grid: null };
@@ -125,7 +134,7 @@ function showMenu() {
     y.modes.filter(function (id) { return tof[id] === app.group; }).forEach(function (id) {
       const m = MODES[id], b = document.createElement('button'), step = y.modes.indexOf(id) + 1;
       b.className = 'mode-card'; b.style.setProperty('--c', m.color); b.dataset.mode = id;
-      b.innerHTML = '<span class="ic">' + m.icon + '</span><span class="nm">' + m.name + '</span><span class="ds">' + m.desc + '</span>' + (step === 1 ? '<span class="tg start">▶ Start here</span>' : '') + (m.cert ? '<span class="tg cert">🎓 Certificate</span>' : '');
+      b.innerHTML = '<span class="ic">' + m.icon + '</span><span class="nm">' + m.name + '</span><span class="ds">' + m.desc + '</span>' + (step === 1 ? '<span class="tg start">▶ Start here</span>' : '') + (m.cert ? '<span class="tg cert">🎓 Certificate</span>' : '') + (m.mouse ? '<span class="tg mouse">🖱️ Needs a mouse</span>' : '');
       const pic = gamePicture(id); if (pic) { const sp = b.querySelector('.ic'); sp.textContent = ''; sp.appendChild(pic); }       // the drawn picture (a game without one keeps its emoji)
       if (CC.rewards && CC.rewards.has(id)) { const tr = document.createElement('span'); tr.className = 'rw-badge'; tr.setAttribute('role', 'button'); tr.setAttribute('tabindex', '0'); tr.setAttribute('aria-label', 'my reward'); tr.title = 'My reward'; tr.textContent = '🏆'; tr.addEventListener('click', function (e) { e.stopPropagation(); CC.rewards.show(id); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); CC.rewards.show(id); } }); b.appendChild(tr); }
       b.addEventListener('click', function () { startMode(id); });
@@ -153,11 +162,20 @@ CC.goMenu = showMenu;
 (function buildYearCards() {
   const box = $('year-cards'); box.textContent = '';        // (the "Loading..." words go)
   Object.keys(YEARS).forEach(function (n, i) {
-    const b = document.createElement('button'); b.className = 'year-card'; b.style.setProperty('--c', YEAR_COLORS[i]); b.dataset.year = n; b.setAttribute('aria-label', 'Year ' + n);
-    b.innerHTML = '<span class="yk">' + n + '</span><span class="yn">Year ' + n + '</span>';
+    const info = YEAR_INFO[n], count = YEARS[n].modes.length + ' games';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'year-card'; b.style.setProperty('--c', YEAR_COLORS[i]); b.dataset.year = n; b.setAttribute('aria-label', 'Year ' + n + ': ' + info[0] + ', ' + count);
+    b.innerHTML = '<span class="yh"><span class="yk">' + n + '</span><span class="yn">Year ' + n + '</span></span><span class="yf">' + info[0] + '</span><span class="yp" aria-hidden="true"></span><span class="yc">' + count + '</span>';
     b.addEventListener('click', function () { CC.audio.init(); app.session = n; app.group = null; CC.sfx.good(); showMenu(); });
     box.appendChild(b);
   });
+  /* the buttons appear first; then the little game pictures are drawn, one card at a time (the style sheet keeps their space) */
+  const cards = Array.prototype.slice.call(box.children);
+  const draw = function (k) {
+    if (k >= cards.length) return;
+    const row = cards[k].querySelector('.yp'); YEAR_INFO[cards[k].dataset.year][1].forEach(function (id) { const pic = gamePicture(id); if (pic) row.appendChild(pic); });
+    setTimeout(draw, 0, k + 1);
+  };
+  requestAnimationFrame(function () { setTimeout(draw, 0, 0); });
 })();
 /* Practice: typing for everyone. Its files are fetched the first time it is opened, so the games open as fast as they always did. */
 const BUILD = (function () { const s = document.querySelector('script[src*="js/main.js"]'), v = s && s.getAttribute('src').match(/\?v=\d+/); return v ? v[0] : ''; })();
@@ -260,7 +278,7 @@ document.addEventListener('visibilitychange', function () {
   }
   row('logo1', 'TECH', 0); row('logo2', 'EXPLORERS', 2);
   const dr = $('drift'), chars = 'ABCDEFGHJKLMNOPRSTUW←↑↓→';
-  for (let i = 0; i < 16; i++) { const e = document.createElement('i'); e.textContent = chars[(i * 7) % chars.length]; e.style.left = (i * 6.3 + (i % 3) * 2) + '%';
+  for (let i = 0; i < 14; i++) { const e = document.createElement('i'); e.textContent = chars[(i * 7) % chars.length]; e.style.left = ((i % 2 ? 84 : 1) + (i * 1.9) % 12) + '%';   // left side, right side, left side...
     e.style.setProperty('--c', pal[i % 5][0]); e.style.setProperty('--d', (16 + (i % 5) * 4) + 's'); e.style.setProperty('--w', (-i * 2.3) + 's'); dr.appendChild(e); }
 })();
 

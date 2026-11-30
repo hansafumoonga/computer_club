@@ -41,6 +41,9 @@ function shift(raw, dc, dr) {
   return bad ? '=#REF!' : out;
 }
 
+/* a tablet's "smart punctuation" turns a typed " into “ or ” (and ' into ’): in a formula they mean the plain marks.
+   (A formula that already has a plain " keeps any curly double quotes inside its words.) */
+function straightQuotes(raw) { if (raw.indexOf('"') < 0) raw = raw.replace(/[“”„]/g, '"'); return raw.replace(/[‘’]/g, "'"); }
 /* a formula is kept in capitals without spaces, except the words inside quotation marks, which stay exactly as typed. Missing closing brackets are added. */
 function tidyFormula(raw) {
   let out = '', q = false;
@@ -116,13 +119,13 @@ function build(body, api, year, lv) {
       '<div class="ng-grp">' + rb('sortAsc', 'A→Z', 'Sort smallest to largest, A to Z', 'wide') + rb('sortDesc', 'Z→A', 'Sort largest to smallest, Z to A', 'wide') + '<span class="gl">Sort</span></div>' +
       '<div class="ng-grp">' + rb('bar', '📊', 'Column chart') + rb('pie', '🥧', 'Pie chart') + rb('line', '📈', 'Line chart') + '<span class="gl">Charts</span></div>' +
     '</div>' +
-    '<div class="ng-fx"><b class="ref">A1</b><button type="button" class="fxb x" data-cmd="cancel" title="Cancel (Esc)" aria-label="cancel">✕</button><button type="button" class="fxb ok" data-cmd="enter" title="Enter" aria-label="enter">✓</button><span class="fx">fx</span><input type="text" aria-label="formula bar" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="ng-fx"><b class="ref">A1</b><button type="button" class="fxb x" data-cmd="cancel" title="Cancel (Esc)" aria-label="cancel">✕</button><button type="button" class="fxb ok" data-cmd="enter" title="Enter" aria-label="enter">✓</button><span class="fx">fx</span><input type="text" aria-label="formula bar" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>' +
     '<div class="ng-scroll" tabindex="0"><table class="ng-table"><thead></thead><tbody></tbody></table></div>' +
     '<div class="ng-tabs"><span class="tab">Sheet1</span><span class="mode">Ready</span><span class="agg"></span></div></div>' +
     '<div class="ng-side"><div class="ng-chart"><h4>Chart</h4><div class="empty"></div></div><div class="ng-keys"><h5>💡 Remember</h5><ul>' + (lv.notes || []).map(function (x) { return '<li>' + L.esc(x) + '</li>'; }).join('') + '</ul></div></div></div>';
   const q = function (s) { return body.querySelector(s); };
   const sheet = q('.ng-scroll'), fx = q('.ng-fx input'), refEl = q('.ref'), thead = q('thead'), tbody = q('tbody'), chartBox = q('.ng-chart'), modeEl = q('.mode'), aggEl = q('.agg');
-  const ed = document.createElement('input'); ed.type = 'text'; ed.className = 'ng-ed'; ed.autocomplete = 'off'; ed.spellcheck = false; ed.setAttribute('aria-label', 'cell');
+  const ed = document.createElement('input'); ed.type = 'text'; ed.className = 'ng-ed'; ed.autocomplete = 'off'; ed.spellcheck = false; ed.setAttribute('aria-label', 'cell'); ed.setAttribute('autocapitalize', 'off'); ed.setAttribute('autocorrect', 'off');   // the capitals are the child's to type
   const handle = document.createElement('i'); handle.className = 'ng-fill'; handle.title = 'Drag to copy';
   thead.innerHTML = '<tr><th class="rh"></th>' + COLS.map(function (c) { return '<th data-c="' + c + '">' + c + '</th>'; }).join('') + '</tr>';
   let h = ''; for (let r = 0; r < ROWS; r++) h += '<tr><th class="rh" data-r="' + r + '">' + (r + 1) + '</th>' + COLS.map(function (c, ci) { return '<td data-ref="' + at(ci, r) + '"><span></span></td>'; }).join('') + '</tr>'; tbody.innerHTML = h;
@@ -196,7 +199,7 @@ function build(body, api, year, lv) {
   /* ---------- changing cells (every change can be undone) ---------- */
   function keep() { G.saved = false; G.undo.push({ cells: JSON.stringify(G.cells), fmt: JSON.stringify(G.fmt) }); if (G.undo.length > 60) G.undo.shift(); }
   function undo() { if (G.edit) { cancel(); return; } const u = G.undo.pop(); if (!u) { api.note('There is nothing to undo yet.'); return; } G.cells = JSON.parse(u.cells); G.fmt = JSON.parse(u.fmt); G.clip = null; G.saved = false; paint(); api.check({ t: 'undo' }); }
-  function setCell(ref, raw) { raw = String(raw == null ? '' : raw).trim(); if (raw[0] === '=') raw = tidyFormula(raw); if (raw) G.cells[ref] = raw; else delete G.cells[ref]; }
+  function setCell(ref, raw) { raw = String(raw == null ? '' : raw).trim(); if (raw[0] === '=') raw = tidyFormula(straightQuotes(raw)); if (raw) G.cells[ref] = raw; else delete G.cells[ref]; }
   function select(c, r, extend, via) {
     if (G.edit) commit(); G.c = Math.max(0, Math.min(COLS.length - 1, c)); G.r = Math.max(0, Math.min(ROWS - 1, r)); if (!extend) { G.ac = G.c; G.ar = G.r; } G.glow = null; paint();
     const n = td(cur()); if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); api.check({ t: 'select', ref: cur(), via: via });
@@ -282,8 +285,11 @@ function build(body, api, year, lv) {
   function paste() {
     const cl = G.clip; if (!cl) { api.note('Copy or cut some cells first.'); return; } if (G.edit) commit(); keep(); const b = box();
     if (cl.cut) for (let r = 0; r < cl.h; r++) for (let c = 0; c < cl.w; c++) { const ref = at(cl.c0 + c, cl.r0 + r); delete G.cells[ref]; delete G.fmt[ref]; }
-    for (let r = 0; r < cl.h; r++) for (let c = 0; c < cl.w; c++) { const tc = b.c0 + c, tr = b.r0 + r; if (tc >= COLS.length || tr >= ROWS) continue; const x = cl.cells[r * cl.w + c], to = at(tc, tr); setCell(to, cl.cut ? x.raw : shift(x.raw, tc - (cl.c0 + c), tr - (cl.r0 + r))); if (x.fmt) G.fmt[to] = JSON.parse(JSON.stringify(x.fmt)); else delete G.fmt[to]; }
-    G.c = b.c0; G.r = b.r0; G.ac = Math.min(COLS.length - 1, b.c0 + cl.w - 1); G.ar = Math.min(ROWS - 1, b.r0 + cl.h - 1); if (cl.cut) G.clip = null; paint(); api.check({ t: 'paste', range: rangeStr() });
+    /* as in a real spreadsheet: a copy pasted over a selection that is a whole number of copies in size fills all of it
+       (one copied formula pasted over D3:D5 goes into every one of them, its cell names moving with it) */
+    const bw = b.c1 - b.c0 + 1, bh = b.r1 - b.r0 + 1, fillAll = !cl.cut && bw % cl.w === 0 && bh % cl.h === 0, W = fillAll ? bw : cl.w, H = fillAll ? bh : cl.h;
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { const tc = b.c0 + c, tr = b.r0 + r; if (tc >= COLS.length || tr >= ROWS) continue; const sc = c % cl.w, sr = r % cl.h, x = cl.cells[sr * cl.w + sc], to = at(tc, tr); setCell(to, cl.cut ? x.raw : shift(x.raw, tc - (cl.c0 + sc), tr - (cl.r0 + sr))); if (x.fmt) G.fmt[to] = JSON.parse(JSON.stringify(x.fmt)); else delete G.fmt[to]; }
+    G.c = b.c0; G.r = b.r0; G.ac = Math.min(COLS.length - 1, b.c0 + W - 1); G.ar = Math.min(ROWS - 1, b.r0 + H - 1); if (cl.cut) G.clip = null; paint(); api.check({ t: 'paste', range: rangeStr() });
   }
   function clearSel() { const refs = selRefs().filter(function (x) { return G.cells[x] != null; }); if (!refs.length) return; keep(); refs.forEach(function (x) { delete G.cells[x]; }); paint(); api.check({ t: 'set', ref: cur(), raw: '' }); }
   function format(key, val) {

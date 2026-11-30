@@ -1,5 +1,5 @@
 /* typing.css - Typing Club (all rules start with ty- so nothing else is touched) */
-.ty-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);max-height:calc(100vh - 96px);border-radius:16px;overflow:hidden;
+.ty-stage{position:relative;width:min(100%,1100px);flex:1 1 auto;min-height:0;height:calc(100vh - 96px);height:calc(100dvh - 96px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);border-radius:16px;overflow:hidden;
   background:#15163a;box-shadow:0 0 0 4px #3a3e8a,0 14px 30px rgba(0,0,0,.4);--u:8px;margin:4px 0}
 .ty-stage .overlay-root{z-index:50}
 .ty-root{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column}
@@ -204,7 +204,7 @@
 
 /* certificate */
 .ty-certwrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 14px;width:100%}
-.ty-cert{width:min(100%,calc((100vh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);overflow:hidden;line-height:0}
+.ty-cert{width:min(100%,calc((100vh - 280px) * 1.414));width:min(100%,calc((100dvh - 280px) * 1.414));min-width:min(100%,480px);background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);overflow:hidden;line-height:0}
 .ty-cert svg{width:100%;height:auto;display:block}
 @media print{
   @page{size:A4 landscape;margin:0}
