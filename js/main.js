@@ -66,15 +66,6 @@ const YEAR_LEVELS = {
   '6': { b: ['typing', 'desktop'], m: ['letter', 'design'], a: ['shortcuts', 'grid'], p: ['network', 'magiclab'] }
 };
 const YEAR_COLORS = ['#ff5c72', '#ff9f45', '#ffd23f', '#6bcb77', '#22c6c6', '#a77bff'];
-/* on the home page, each year says in one line what it practises and shows four of its games */
-const YEAR_INFO = {
-  '1': ['Mouse and keyboard basics', ['mouseclub', 'buildclick', 'paint', 'fruit']],
-  '2': ['Typing words and a first letter', ['buildtype', 'words', 'letter', 'blaster']],
-  '3': ['Letters, folders and networks', ['letter', 'desktop', 'network', 'scene']],
-  '4': ['Typing, shortcuts and spreadsheets', ['typing', 'shortcuts', 'grid', 'design']],
-  '5': ['Documents, formulas and networks', ['letter', 'grid', 'network', 'magiclab']],
-  '6': ['Spreadsheets, design and shortcuts', ['grid', 'design', 'shortcuts', 'commando']]
-};
 const $ = function (id) { return document.getElementById(id); };
 /* which music plays where (the piano has none: you ARE the music). Level games pick their own stage tune on top of this. */
 const MUSIC = { mouseclub: 'gentle', skills: null, desktop: 'gentle', fruit: 'fruit', words: 'words', jump: 'jump', blaster: 'blaster', commando: 'commando', pattern: 'pattern', piano: null, typing: null, shortcuts: null, magiclab: 'words', design: 'words', magic: 'words', art: 'words', scene: 'words', paint: 'words', buildclick: 'words', buildtype: 'words', parts: 'gentle', network: 'gentle', letter: null, grid: null };
@@ -162,20 +153,11 @@ CC.goMenu = showMenu;
 (function buildYearCards() {
   const box = $('year-cards'); box.textContent = '';        // (the "Loading..." words go)
   Object.keys(YEARS).forEach(function (n, i) {
-    const info = YEAR_INFO[n], count = YEARS[n].modes.length + ' games';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'year-card'; b.style.setProperty('--c', YEAR_COLORS[i]); b.dataset.year = n; b.setAttribute('aria-label', 'Year ' + n + ': ' + info[0] + ', ' + count);
-    b.innerHTML = '<span class="yh"><span class="yk">' + n + '</span><span class="yn">Year ' + n + '</span></span><span class="yf">' + info[0] + '</span><span class="yp" aria-hidden="true"></span><span class="yc">' + count + '</span>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'year-card'; b.style.setProperty('--c', YEAR_COLORS[i]); b.dataset.year = n; b.setAttribute('aria-label', 'Year ' + n);
+    b.innerHTML = '<span class="yk">' + n + '</span><span class="yn">Year ' + n + '</span>';
     b.addEventListener('click', function () { CC.audio.init(); app.session = n; app.group = null; CC.sfx.good(); showMenu(); });
     box.appendChild(b);
   });
-  /* the buttons appear first; then the little game pictures are drawn, one card at a time (the style sheet keeps their space) */
-  const cards = Array.prototype.slice.call(box.children);
-  const draw = function (k) {
-    if (k >= cards.length) return;
-    const row = cards[k].querySelector('.yp'); YEAR_INFO[cards[k].dataset.year][1].forEach(function (id) { const pic = gamePicture(id); if (pic) row.appendChild(pic); });
-    setTimeout(draw, 0, k + 1);
-  };
-  requestAnimationFrame(function () { setTimeout(draw, 0, 0); });
 })();
 /* Practice: typing for everyone. Its files are fetched the first time it is opened, so the games open as fast as they always did. */
 const BUILD = (function () { const s = document.querySelector('script[src*="js/main.js"]'), v = s && s.getAttribute('src').match(/\?v=\d+/); return v ? v[0] : ''; })();
