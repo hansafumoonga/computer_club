@@ -73,7 +73,6 @@
   transition:left var(--mv,0s),top var(--mv,0s),transform .15s;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 calc(var(--u)*.35) 0 rgba(0,0,0,.22));outline:none}
 .sk-item svg{width:100%;height:100%;display:block}
 .sk-item.base{pointer-events:none;filter:none}
-.sk-item.base.ground{background:#6b4f2a;border-radius:99px;height:calc(var(--u)*1.2) !important}
 .sk-item.base.soil{background:#7a4b22;border-radius:calc(var(--u)*2)}
 .sk-item.base.road{background:#4a4f5f;border-top:calc(var(--u)*.5) dashed #ffd23f;height:calc(var(--u)*6) !important}
 .sk-item.base.grass{background:#5fbf5a;border-radius:calc(var(--u)*3)}

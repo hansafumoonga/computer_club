@@ -331,7 +331,7 @@ function bossUpdate(g, b, dt) {
   if (b.state === 'dying') {
     b.dying -= dt; if (Math.random() < dt * 14) g.particles.burst(b.x + CC.rand(-D.w * 0.4, D.w * 0.4), b.baseY - CC.rand(10, D.h), ['#ffd23f', '#ffffff', '#ff9aa8', '#b5f59a'], 6, { speed: 160, size: 6 });
     if (b.dying <= 0) {
-      g.particles.burst(b.x, b.baseY - D.h / 2, ['#ffd23f', '#ffffff', '#ff9aa8', '#b5f59a', '#8affea'], 80, { speed: 340, size: 9, life: 1.2 }); CC.sfx.pop(); CC.sfx.levelComplete(); shake = 0.8;
+      g.particles.burst(b.x, b.baseY - D.h / 2, ['#ffd23f', '#ffffff', '#ff9aa8', '#b5f59a', '#8affea'], 80, { speed: 340, size: 9, life: 1.2 }); CC.sfx.pop(); CC.sfx.levelComplete();
       shake = 0; enemies.splice(enemies.indexOf(b), 1); orbs = []; waves = []; fires = []; b.beam = null; g.stars = lives >= 4 ? 3 : lives >= 2 ? 2 : 1; g.complete();
     }
     return;
@@ -666,7 +666,7 @@ function draw(g) {
   if (boss && boss.beam && (boss.state === 'act' || boss.state === 'tele')) {      // laser across chest height: duck (or jump)!
     const bw = boss.x - 60 - cam, by = boss.beam.y, on = boss.state === 'act';
     if (bw > 0) { c.save(); if (on) { const bg = c.createLinearGradient(0, by - 18, 0, by + 18); bg.addColorStop(0, 'rgba(255,60,60,0)'); bg.addColorStop(0.5, 'rgba(255,230,200,.95)'); bg.addColorStop(1, 'rgba(255,60,60,0)'); c.fillStyle = bg; c.fillRect(cam, by - 18, bw, 36); c.fillStyle = '#ff4a3a'; c.fillRect(cam, by - 5, bw, 10); } c.restore(); }
-  } else if (boss && boss.state === 'tele' && boss.move === 'beam') { }
+  }
   for (const w of waves) SP.shockwave(c, w.x, GROUND, w.t);
   if (hero.grounded) { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(hero.x, hero.y + 3, 22, 5, 0, 0, 6.283); c.fill(); }
   if (rescue) { const bx = hero.x, by = hero.y - 34, rr2 = 46 + Math.sin(g.t * 8) * 2; c.fillStyle = 'rgba(160,220,255,.28)'; c.beginPath(); c.arc(bx, by, rr2, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(bx - 16, by - 22, 8, 4, -0.6, 0, 6.283); c.fill(); }

@@ -689,16 +689,9 @@ function finishLevel() {
   sfx('levelComplete'); levelDone(lv, stars);
 }
 /* the certificate (a gold medal on A4 portrait) comes only when EVERY level for this year is done; CC.rewards draws it (name box, print, save as a picture) */
-function certSkills() {
-  const a = ['Open and close windows', 'Hide and show', 'Move and resize', 'Make folders', 'Sort files', 'The Recycle Bin'];
-  if (S.year >= 2) a.splice(2, 0, 'Right-click menus');
-  if (S.year >= 3) a.push('Rename', 'Copy and paste');
-  if (S.year >= 4) a.push('Select many files', 'Split windows', 'Search', 'Shortcuts', 'Screenshots', 'Uninstall apps');
-  return a;
-}
 function showCertificate(back) {
   if (!allDone()) return;
-  CC.rewards.show({ cert: 'desktop', portrait: true, title: 'Desktop Skills certificate', game: DATA.NAME, year: S.year, levels: levelsFor().length, skills: certSkills() }, back || showHome);
+  CC.rewards.show({ cert: 'desktop', portrait: true, title: 'Desktop Skills certificate', game: DATA.NAME, year: S.year, levels: levelsFor().length }, back || showHome);
 }
 function levelDone(lv, stars) {
   const vis = levelsFor(), idx = vis.indexOf(lv), last = idx === vis.length - 1, all = allDone();

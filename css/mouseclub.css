@@ -16,7 +16,6 @@
 .mc-gcard:hover{transform:translateY(-4px) scale(1.02)}
 .mc-gcard .gi{font-size:3.4rem;line-height:1.1}
 .mc-gcard .gn{font-size:1.3rem;font-weight:bold;}
-.mc-gcard .gd{color:var(--ink-dim,#b7b8de);font-size:.95rem}
 .mc-gcard .gp{font-weight:bold;font-size:.9rem;border-radius:99px;padding:.15em .8em;margin-top:4px}
 .mc-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .mc-opts .btn{font-size:1.05rem;padding:.6em 1.1em}
@@ -171,11 +170,11 @@
 @media (max-height:700px){
   .mc-home,.mc-map,.mc-certwrap{gap:8px;padding:10px 14px}
   .mc-title{font-size:2rem}
-  .mc-gcard{padding:10px 8px 8px}.mc-gcard .gi{font-size:2.4rem}.mc-gcard .gn{font-size:1.1rem}.mc-gcard .gd{font-size:.85rem}
+  .mc-gcard{padding:10px 8px 8px}.mc-gcard .gi{font-size:2.4rem}.mc-gcard .gn{font-size:1.1rem}
   .mc-tile{padding:8px 4px 6px}.mc-tile .ic{font-size:1.9rem}
   .mc-opts .btn{font-size:.95rem;padding:.5em .9em}
 }
-@media (max-height:560px){.mc-gcard .gd{display:none}.mc-levels{gap:8px}.mc-tile{padding:6px 4px 4px;border-width:3px}.mc-tile .ic{font-size:1.6rem}.mc-tile .nm{font-size:.85rem}}
+@media (max-height:560px){.mc-levels{gap:8px}.mc-tile{padding:6px 4px 4px;border-width:3px}.mc-tile .ic{font-size:1.6rem}.mc-tile .nm{font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){.mc-t.cur,.mc-treasure,.mc-t.help{animation:none}}
 
 /* ---------- polish: almost no text, big friendly pictures ---------- */

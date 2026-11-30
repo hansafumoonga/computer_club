@@ -677,7 +677,6 @@ ACT.type = function (t) {
   }
   function check() {
     if (buf === target && (strict || usedBack)) { good(t.win); return; }
-    if (buf === target && !strict && !usedBack) { /* cannot happen: prefill differs from target */ }
   }
   function char(ch) {
     if (S.finished) return; touch(); kbFlash(codeOf(ch));
@@ -702,7 +701,7 @@ ACT.type = function (t) {
   render();
   return {
     char: char, back: back, enter: function () { kbFlash('Enter'); },
-    hl: function (on) { showHint(); if (t.find && !kbKey(nextCode())) return; },
+    hl: function () { showHint(); },
     caps: function () { },
     async demo() {
       const code = nextCode(), lines = t.spaceDemo ? ['The space bar is the long key at the bottom.', 'It makes a gap between two words. Press it now.']

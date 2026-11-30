@@ -14,13 +14,11 @@
 .ty-years .yr{min-width:2.6em;font-size:1.3rem}
 .ty-name{font:inherit;font-size:1.1rem;padding:.5em .8em;border-radius:14px;border:3px solid #3a3e8a;background:#1a1b3f;color:var(--ink);width:12em;max-width:100%}
 .ty-name:focus{outline:none;border-color:var(--accent)}
-.ty-goal{margin:0;font-weight:bold;color:var(--accent);font-size:1.15rem}
 .ty-games{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 .ty-gcard{width:210px;padding:16px 12px;border-radius:22px;border:4px solid var(--c);background:var(--panel);display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s}
 .ty-gcard:hover{transform:translateY(-4px) scale(1.02)}
 .ty-gcard .gi{font-size:3rem;line-height:1.1}
 .ty-gcard .gn{font-size:1.25rem;font-weight:bold}
-.ty-gcard .gd{color:var(--ink-dim);font-size:.9rem}
 .ty-gcard .gp{color:var(--c);font-weight:bold;font-size:.95rem}
 .ty-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
