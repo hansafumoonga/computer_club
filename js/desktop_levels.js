@@ -113,7 +113,8 @@ const LEVELS = [
       oops: function (ev) { return ev.t === 'max' ? 'Use the corner, not the ▢ button.' : ''; } },
     { say: 'Pictures on the LEFT. Music on the RIGHT.', sub: 'Move each window to its side', win: 'Side by side!', min: 4, hint: '.dk-win .dk-title',
       scene: { files: [F('f1', 'Pictures', '📁', 'folder'), F('f2', 'Music', '📁', 'folder'), DOG('f1'), SONG('f2')], wins: [{ ref: 'f:f1', g: [0.55, 0.12, 0.38, 0.55] }, { ref: 'f:f2', g: [0.07, 0.12, 0.38, 0.55] }] },
-      goal: function (ev, o) { return ev.t === 'move' && o.centerIn('f:f1', [0, 0, 0.5, 1]) && o.centerIn('f:f2', [0.5, 0, 0.5, 1]); } }
+      /* a window pushed to the side of the screen snaps into that half, which counts too (the top edge fills the whole screen, which does not) */
+      goal: function (ev, o) { return (ev.t === 'move' || (ev.t === 'snap' && ev.side !== 'top')) && o.centerIn('f:f1', [0, 0, 0.5, 1]) && o.centerIn('f:f2', [0.5, 0, 0.5, 1]); } }
   ] },
 
 /* ================= 4 · MANY WINDOWS ================= */

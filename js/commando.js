@@ -261,7 +261,7 @@ function addGold(g, n, x, y) {
   if (Math.floor(gold / STAR_POWER_AT) > before) { starPower = STAR_POWER_SECONDS; say('STAR POWER!'); CC.sfx.levelComplete(); g.particles.burst(x, y, ['#ffd23f', '#ff7ac8', '#22c6c6', '#fff'], 40, { speed: 280, size: 7, life: 0.9 }); }
 }
 function hurtHero(g, why) {
-  if (invincible > 0 || god || starPower > 0) return false;
+  if (invincible > 0 || god || starPower > 0 || (boss && boss.state === 'dying')) return false;   /* a beaten boss is falling: nothing left over can hurt the hero */
   if (shield > 0 && why !== 'pit') {   /* the shield takes the bump: it cracks, then it shatters */
     shield--; shieldHit = 0.45; invincible = 0.9; shake = 0.18; CC.sfx.clink(); if (!shield) CC.sfx.pop();
     g.particles.burst(hero.x, hero.y - 32, shield ? ['#bfe9ff', '#ffffff'] : ['#6fd0ff', '#bfe9ff', '#ffffff', '#ffb52e'], shield ? 12 : 34, { speed: shield ? 170 : 300, size: shield ? 5 : 7, life: 0.7 });

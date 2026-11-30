@@ -20,8 +20,11 @@ const TEXT = { d1: 'Once upon a time there was a happy robot who loved to learn.
 const S = { year: 1, view: 'home', lv: null, tasks: [], ti: 0, os: null, snap: null, locked: false, miss: 0, levelMiss: 0, hintOn: false, timer: 0, done: {}, stars: {}, nid: 0, lastIco: null, lastTitle: null };
 
 /* ---------- progress kept for a few hours ---------- */
-(function () { const k = CC.keep.load('desktop'); if (k) { S.done = k.done || {}; S.stars = k.stars || {}; } })();
-function keepProgress() { CC.keep.save('desktop', { done: S.done, stars: S.stars }); }
+/* each year keeps its own progress, so on a shared computer one year's levels never count for another year.
+   (unkept holds it only when the browser will not store anything, as in some private windows) */
+const unkept = {};
+function loadProgress() { const k = CC.keep.load('desktop_y' + S.year) || unkept[S.year] || {}; S.done = k.done || {}; S.stars = k.stars || {}; }
+function keepProgress() { const v = { done: S.done, stars: S.stars }; unkept[S.year] = CC.keep.save('desktop_y' + S.year, v) ? null : v; }
 
 /* ---------- the pretend computer: files, windows, and what is selected ---------- */
 function newOS() { return { files: {}, order: [], wins: [], z: 0, sel: null, sels: [], anchor: null, edit: null, clip: null, cut: false, target: null, undo: [], rec: null, shots: 0 }; }
@@ -755,7 +758,7 @@ function showHome() {
 CC.modes.desktop = {
   makey: false,
   enter: function (o) {
-    S.year = Math.max(1, Math.min(6, Number(o && o.year) || 1)); CC.audio.init(); CC.watchStage($stage()); showHome();
+    S.year = Math.max(1, Math.min(6, Number(o && o.year) || 1)); loadProgress(); CC.audio.init(); CC.watchStage($stage()); showHome();
   },
   exit: function () { clearInterval(S.recT); clearTimers(); closeMenu(); boStop(); boHush(); CC.ui.close(); S.view = 'home'; },
   onKeyDown: onKeyDown,

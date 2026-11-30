@@ -128,7 +128,8 @@ function make(adv) {
   }
   /* layers (Design Studio) */
   function addLayer(first) {
-    const cv = ST.canvas(A.stk, W, H, 'st-layer'); cv.style.pointerEvents = 'none'; A.layers.push({ cv: cv, ctx: cv.getContext('2d'), visible: true, opacity: 100, name: 'Layer ' + (A.layers.length + 1) });
+    let n = 1; while (A.layers.some(function (x) { return x.name === 'Layer ' + n; })) n++;   // the first number not in use, so no two layers share a name
+    const cv = ST.canvas(A.stk, W, H, 'st-layer'); cv.style.pointerEvents = 'none'; A.layers.push({ cv: cv, ctx: cv.getContext('2d'), visible: true, opacity: 100, name: 'Layer ' + n });
     A.active = A.layers.length - 1; if (A.pv && !first) { A.stk.insertBefore(cv, A.pv); }
   }
   function renderLayers() {
@@ -149,7 +150,7 @@ function make(adv) {
     const j = i + d; if (j < 0 || j >= A.layers.length) return; const a = A.layers[i], b = A.layers[j]; A.layers[i] = b; A.layers[j] = a;
     if (d > 0) A.stk.insertBefore(b.cv, a.cv); else A.stk.insertBefore(a.cv, b.cv); if (A.active === i) A.active = j; else if (A.active === j) A.active = i; renderLayers();
   }
-  function removeLayer(i) { const L = A.layers[i]; if (A.layers.length < 2) return; L.cv.remove(); A.layers.splice(i, 1); A.active = Math.min(A.active, A.layers.length - 1); renderLayers(); }
+  function removeLayer(i) { const L = A.layers[i]; if (A.layers.length < 2) return; L.cv.remove(); A.layers.splice(i, 1); if (i < A.active) A.active--; A.active = Math.min(A.active, A.layers.length - 1); renderLayers(); }
 
   /* the mouse */
   function wire(top) {

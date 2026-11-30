@@ -256,7 +256,7 @@ UI.show = function (stage, opts) {
   el.querySelector('.o-title').textContent = opts.title || '';
   if (opts.text) el.querySelector('.o-text').textContent = opts.text;
   const bx = el.querySelector('.o-btns');
-  const ov = { el: el, keys: {}, at: performance.now(), stage: stage, onKey: opts.onKey };
+  const ov = { el: el, keys: {}, at: performance.now(), stage: stage, onKey: opts.onKey, pause: !!opts.pause };
   (opts.buttons || []).forEach(function (b) {
     const btn = document.createElement('button');
     btn.className = 'btn big' + (b.primary ? ' primary' : '');
@@ -293,7 +293,8 @@ window.addEventListener('resize', function () { UI.fit(); });
 CC.paused = false;
 CC.pausable = { mouseclub: 1, jump: 1, blaster: 1, commando: 1, pattern: 1, fruit: 1, words: 1, typing: 1, builder: 1 };
 function syncPauseBtn() { document.querySelectorAll('.pause-btn').forEach(function (b) { b.textContent = CC.paused ? '▶' : '⏸'; b.classList.toggle('on', CC.paused); }); }
-CC.resume = function () { if (!CC.paused) return; CC.paused = false; if (CC.audio.ctx) CC.audio.ctx.resume(); UI.close(); syncPauseBtn(); };
+function endPause() { CC.paused = false; if (CC.audio.ctx) CC.audio.ctx.resume(); syncPauseBtn(); }
+CC.resume = function () { if (!CC.paused) return; UI.close(); endPause(); };
 CC.togglePause = function (mode) {
   mode = mode || CC.app.mode;
   if (CC.paused) { CC.resume(); return false; }
@@ -301,14 +302,16 @@ CC.togglePause = function (mode) {
   const m = CC.modes[mode], g = m && m.game ? m.game() : null;
   if (g && g.state !== 'play') return false;
   CC.paused = true; CC.held = {}; if (CC.audio.ctx) CC.audio.ctx.suspend();
-  UI.show(document.getElementById('stage-' + mode), { emoji: '⏸️', title: 'Paused', buttons: [
-    { icon: '▶', label: 'Play', primary: true, keys: ['Enter', 'Space', 'Escape'], fn: function () { CC.paused = false; if (CC.audio.ctx) CC.audio.ctx.resume(); syncPauseBtn(); } },
-    { icon: '🏠', label: 'Menu', fn: function () { CC.paused = false; if (CC.audio.ctx) CC.audio.ctx.resume(); syncPauseBtn(); CC.goMenu(); } }] });
+  UI.show(document.getElementById('stage-' + mode), { pause: true, emoji: '⏸️', title: 'Paused', buttons: [
+    { icon: '▶', label: 'Play', primary: true, keys: ['Enter', 'Space', 'Escape'], fn: function () { } },     // closing the pause screen is what starts the game again
+    { icon: '🏠', label: 'Menu', fn: function () { CC.goMenu(); } }] });
   syncPauseBtn(); return true;
 };
 UI.fire = function (ov, fn) { if (UI.active === ov) { UI.close(); } fn && fn(); };
+/* closing the pause screen ends the pause, however it happens (Play, Menu, or another screen taking its place, such as the "done"
+   screen of a stage that ended just as pause was pressed): a game can never be left frozen behind a different screen */
 UI.close = function () {
-  if (UI.active) { if (UI.active.el.parentNode) UI.active.el.parentNode.removeChild(UI.active.el); UI.active = null; if (CC.music) CC.music.duck(false); }
+  if (UI.active) { const wasPause = UI.active.pause; if (UI.active.el.parentNode) UI.active.el.parentNode.removeChild(UI.active.el); UI.active = null; if (CC.music) CC.music.duck(false); if (wasPause) endPause(); }
 };
 /* keyboard routing for overlays: returns true if the key was consumed.
    A short delay stops a key that was still being held from instantly pressing a button. */

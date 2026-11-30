@@ -93,9 +93,9 @@ function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
 function keepProgress() { CC.keep.save('mouseclub', { best: S.best, name: S.name }); }
 function bestOf(g, i) { return S.best[g + ':' + i] || null; }
 function doneCount(g) { let n = 0; for (let i = 1; i <= 10; i++) { const b = bestOf(g, i); if (b && b.stars >= 1) n++; } return n; }
-function finalDone(g) { const b = bestOf(g, 10); return !!(b && b.stars >= 1); }
-/* a certificate only comes when ALL 10 stages of a game are done (not just the last one) */
-function certEarned() { return GAMES.some(function (g) { return doneCount(g.id) >= 10; }); }
+/* a game is finished only when ALL 10 of its stages are done (not just the last one): the certificate unlocks with one finished game and names only finished ones */
+function finished(g) { return doneCount(g) >= 10; }
+function certEarned() { return GAMES.some(function (g) { return finished(g.id); }); }
 
 /* ================= Bo's voice (slow and clear; the music gets quieter while Bo talks) ================= */
 let voicePick = null;
@@ -281,7 +281,8 @@ function finishStage(R) {
     else if (certEarned()) btns.push({ icon: '🎓', label: 'Certificate', primary: true, keys: ['Enter'], fn: showCertificate });
     else btns.push({ icon: '🔁', label: 'Again', primary: true, keys: ['Enter'], fn: function () { startStage(R.game, R.i); } });
     btns.push({ icon: '🔁', label: '', fn: function () { startStage(R.game, R.i); } }); btns.push({ icon: '🗺️', label: '', fn: showMap });
-    CC.ui.show($stage(), { emoji: G.icon, stars: stars, title: last ? 'You finished ' + G.name + '!' : 'Stage ' + R.i + ' done!', text: last ? 'Great job!' : '', buttons: btns });
+    const whole = last && finished(R.game);           // stage 10 on its own is not the whole game: stages can be played in any order
+    CC.ui.show($stage(), { emoji: G.icon, stars: stars, title: whole ? 'You finished ' + G.name + '!' : 'Stage ' + R.i + ' done!', text: whole ? 'Great job!' : '', buttons: btns });
   }, 1000);
 }
 
@@ -675,7 +676,7 @@ function update(dt) {
 /* ================= the certificate ================= */
 function certSvg(name) {
   const W = 1123, H = 794, mid = W / 2, n = (name || '').trim(), dt = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  const done = GAMES.filter(function (g) { return finalDone(g.id); }), all = done.length === GAMES.length;
+  const done = GAMES.filter(function (g) { return finished(g.id); }), all = done.length === GAMES.length;
   const stars = GAMES.reduce(function (t, g) { for (let i = 1; i <= 10; i++) { const b = bestOf(g.id, i); if (b) t += b.stars; } return t; }, 0);
   const serif = "Georgia,'Palatino Linotype','Book Antiqua',serif", script = "'Segoe Script','Brush Script MT','Apple Chancery','Comic Sans MS',cursive", plum = '#4a1d7a';
   let g = '<defs>' +

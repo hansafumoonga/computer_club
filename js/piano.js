@@ -90,7 +90,7 @@ function build() {
     modesRow.appendChild(b);
   });
   const beat = document.createElement('button'); beat.className = 'btn'; beat.id = 'piano-beat'; beat.textContent = '🥁 Beat: Off';
-  beat.addEventListener('click', function () { beat.blur(); setBeat(!beatOn); }); modesRow.appendChild(beat);
+  beat.addEventListener('click', function () { beat.blur(); listenBeat = false; setBeat(!beatOn); }); modesRow.appendChild(beat);
   const rw = document.createElement('button'); rw.className = 'btn primary'; rw.id = 'piano-reward'; rw.textContent = '🏆 My reward'; rw.hidden = true;
   rw.addEventListener('click', function () { rw.blur(); if (CC.rewards) CC.rewards.show('piano'); }); modesRow.appendChild(rw);
   $('rec-start').addEventListener('click', function () { this.blur(); recStart(); });
@@ -109,7 +109,9 @@ function padLabels(real) {          // the letter shown on each pad: C D E F G n
   if (real) keyEls[real.pad].querySelector('.note').textContent = real.letter;
 }
 function clearGuide() { CC.NOTES.forEach(function (n) { keyEls[n].classList.remove('guide'); }); padLabels(null); }
-function stopListen() { listenTimers.forEach(clearTimeout); listenTimers = []; }
+/* listenBeat: the beat playing now was switched on by Listen, so it stops whenever Listen stops (a beat the player switches on stays) */
+let listenBeat = false;
+function stopListen() { listenTimers.forEach(clearTimeout); listenTimers = []; if (listenBeat) { listenBeat = false; setBeat(false); } }
 function rewardScreen() {   /* every song played all the way through: show the reward picture and keep a trophy button on the screen */
   const b = $('piano-reward'); if (b) b.hidden = false;
   if (CC.rewards) CC.rewards.show('piano');
@@ -152,14 +154,14 @@ function flash(n, ms) { keyEls[n].classList.add('active'); setTimeout(function (
 function startListen() {
   const s = SONGS[song], spb = 60 / s.bpm, pl = plan(s); let t = 0.4;
   msg('Listen to ' + title() + '…');
-  const wasBeat = beatOn; if (!beatOn && !s.soft) setBeat(true);
+  if (!beatOn && !s.soft) { setBeat(true); listenBeat = true; }
   s.notes.forEach(function (nb, i) {
     const dur = nb[1] * spb, p = pl[i];
     listenTimers.push(setTimeout(function () { A.pianoNote(p.note, { dur: Math.max(0.35, dur * 1.1) }); padLabels(p); flash(p.pad, Math.min(300, dur * 900)); }, t * 1000));
     t += dur;
   });
   listenTimers.push(setTimeout(function () {
-    padLabels(null); if (!wasBeat && beatOn) setBeat(false);
+    padLabels(null); if (listenBeat) { listenBeat = false; setBeat(false); }
     msg('That was ' + title() + '! Now try Learn mode, or play it yourself!');
   }, (t + 0.5) * 1000));
 }

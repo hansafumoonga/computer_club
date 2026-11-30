@@ -27,8 +27,14 @@ const S = { year: 4, rainMin: 2, rainSpeed: 2, name: '', view: 'home', game: 'ra
 function target() { return D.TARGET_WPM[S.year]; }
 function later(fn, ms) { const id = setTimeout(function () { const i = S.timers.indexOf(id); if (i >= 0) S.timers.splice(i, 1); fn(); }, ms); S.timers.push(id); return id; }
 function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; }
-(function () { const k = CC.keep.load('typing'); if (k) { S.best = k.best || {}; S.ghost = k.ghost || {}; S.keys = k.keys || {}; S.rounds = k.rounds || []; S.name = k.name || ''; } })();
-function keepProgress() { CC.keep.save('typing', { best: S.best, ghost: S.ghost, keys: S.keys, rounds: S.rounds, name: S.name }); }
+/* each year keeps its own progress, so on a shared computer one year's levels never count for another year.
+   (unkept holds it only when the browser will not store anything, as in some private windows) */
+const unkept = {};
+function loadProgress() {
+  const k = CC.keep.load('typing_y' + S.year) || unkept[S.year] || {};
+  S.best = k.best || {}; S.ghost = k.ghost || {}; S.keys = k.keys || {}; S.rounds = k.rounds || []; S.name = k.name || '';
+}
+function keepProgress() { const v = { best: S.best, ghost: S.ghost, keys: S.keys, rounds: S.rounds, name: S.name }; unkept[S.year] = CC.keep.save('typing_y' + S.year, v) ? null : v; }
 function bestOf(g, lv) { return S.best[g + ':' + lv] || null; }
 
 /* ---------- the on-screen keyboard (finger guide) ---------- */
@@ -90,7 +96,7 @@ function showHome() {
   h.appendChild(el('div', 'ty-title', '⌨️ Typing Club'));
   const setup = el('div', 'ty-setup');
   const yrs = el('div', 'ty-years'); yrs.appendChild(el('span', '', 'I am in Year'));
-  [4, 5, 6].forEach(function (y) { const b = el('button', 'btn yr' + (S.year === y ? ' on' : ''), String(y)); b.type = 'button'; b.addEventListener('click', function () { b.blur(); S.year = y; yrs.querySelectorAll('.yr').forEach(function (x, i) { x.classList.toggle('on', i + 4 === y); }); }); yrs.appendChild(b); });
+  [4, 5, 6].forEach(function (y) { const b = el('button', 'btn yr' + (S.year === y ? ' on' : ''), String(y)); b.type = 'button'; b.addEventListener('click', function () { b.blur(); const typed = S.name; S.year = y; loadProgress(); if (!S.name) S.name = typed; showHome(); }); yrs.appendChild(b); });
   if (!S.fixedYear) setup.appendChild(yrs);
   const nm = el('input', 'ty-name'); nm.type = 'text'; nm.maxLength = 20; nm.placeholder = '✏️ My name'; nm.value = S.name; nm.setAttribute('aria-label', 'My name'); nm.addEventListener('input', function () { S.name = nm.value; keepProgress(); });
   setup.appendChild(nm); h.appendChild(setup);
@@ -106,7 +112,7 @@ function showHome() {
   const row = el('div', 'ty-opts');
   const gd = el('button', 'btn' + (S.guide ? ' on' : ''), '🖐️ Finger guide'); gd.type = 'button'; gd.addEventListener('click', function () { gd.blur(); S.guide = !S.guide; gd.classList.toggle('on', S.guide); });
   const rp = el('button', 'btn', '📋 Teacher report'); rp.type = 'button'; rp.addEventListener('click', function () { rp.blur(); showReport(); });
-  const ce = el('button', 'btn' + (certEarned() ? ' primary' : ''), certEarned() ? '🎓 Certificate' : '🔒 Certificate: finish all 10 levels of a game'); ce.type = 'button'; ce.disabled = !certEarned(); ce.title = certEarned() ? 'Print my certificate' : 'Finish level 10 of one game to unlock'; ce.addEventListener('click', function () { ce.blur(); showCertificate(); });
+  const ce = el('button', 'btn' + (certEarned() ? ' primary' : ''), certEarned() ? '🎓 Certificate' : '🔒 Certificate: finish all 10 levels of a game'); ce.type = 'button'; ce.disabled = !certEarned(); ce.title = certEarned() ? 'Print my certificate' : 'Finish all ' + LEVELS.length + ' levels of one game to unlock'; ce.addEventListener('click', function () { ce.blur(); showCertificate(); });
   [gd, ce, rp].forEach(function (b) { row.appendChild(b); }); h.appendChild(row);
   setView('home', h);
 }
@@ -632,7 +638,7 @@ function showReport() {
   setView('report', w);
 }
 
-/* ---------- certificate: earned by finishing level 10 of any one game. A4 landscape, printable, downloadable as a picture ---------- */
+/* ---------- certificate: earned by finishing all the levels of any one game. A4 landscape, printable, downloadable as a picture ---------- */
 const esc = CC.esc;
 function starPath(cx, cy, R, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r : R; p.push((cx + Math.cos(a) * d).toFixed(1) + ',' + (cy + Math.sin(a) * d).toFixed(1)); } return p.join(' '); }
 function finishedGame() {
@@ -668,7 +674,7 @@ function certSvg(name) {
   const fsz = n.length <= 14 ? 64 : n.length <= 20 ? 52 : 42;
   g += '<text x="' + mid + '" y="384" font-family="' + sans + '" font-size="' + fsz + '" font-weight="bold" fill="' + INK + '" text-anchor="middle">' + esc(n) + '</text>';
   g += '<rect x="' + (mid - 170) + '" y="398" width="340" height="5" rx="2.5" fill="url(#ac)"/>';
-  g += '<text x="' + mid + '" y="440" font-family="' + sans + '" font-size="20" fill="#44486b" text-anchor="middle">for finishing the last level of <tspan font-weight="bold">' + esc(f.game ? f.game.name : 'Typing Club') + '</tspan> with speed, focus and accuracy</text>';
+  g += '<text x="' + mid + '" y="440" font-family="' + sans + '" font-size="20" fill="#44486b" text-anchor="middle">for finishing all ' + LEVELS.length + ' levels of <tspan font-weight="bold">' + esc(f.game ? f.game.name : 'Typing Club') + '</tspan> with speed, focus and accuracy</text>';
   g += '<text x="' + mid + '" y="468" font-family="' + sans + '" font-size="17" fill="' + SOFT + '" text-anchor="middle">Year ' + S.year + '  ·  Typing goal ' + T + ' words a minute</text>';
   /* speedometer */
   const gx = 215, gy = 576, gr = 104;
@@ -731,7 +737,7 @@ CC.modes.typing = {
     CC.audio.init(); CC.watchStage($stage()); stopRun();
     if (!S.loop) S.loop = CC.createLoop(update, function () { const pl = document.querySelector('#ty-root .ty-play'); if (pl) pl.classList.toggle('still', CC.paused || !S.run || S.run.phase !== 'play'); });
     S.fixedYear = !!(a && a.year >= 4 && a.year <= 6); if (S.fixedYear) S.year = a.year;
-    S.loop.start(); showHome();
+    loadProgress(); S.loop.start(); showHome();
   },
   exit: function () { stopRun(); if (S.loop) S.loop.stop(); S.view = 'home'; },
   onKeyDown: function (e) {

@@ -12,11 +12,14 @@ const KIND = { pc: 'computer', laptop: 'laptop', tablet: 'tablet', printer: 'pri
 
 const NETPART = '192.168.1';
 const HOST = { pc: 1, laptop: 1, tablet: 1, printer: 1 };
+/* the switch and the router have no emoji, so they are drawn (the board and the "What is it?" card use the same drawings) */
+const ART = {
+  sw: '<rect x="-34" y="-14" width="68" height="28" rx="6" fill="#4d8dff" stroke="#15163a" stroke-width="2.5"/>' + [0, 1, 2, 3, 4].map(function (i) { return '<rect x="' + (-28 + i * 12) + '" y="-2" width="8" height="8" rx="1.5" fill="#15163a"/><circle cx="' + (-24 + i * 12) + '" cy="-8" r="1.8" fill="#9be8a5"/>'; }).join(''),
+  router: '<path d="M-22 -8 L-28 -30 M22 -8 L28 -30" stroke="#15163a" stroke-width="4" stroke-linecap="round"/><rect x="-34" y="-10" width="68" height="26" rx="8" fill="#ff9f45" stroke="#15163a" stroke-width="2.5"/><circle cx="-20" cy="3" r="3" fill="#9be8a5"/><circle cx="-8" cy="3" r="3" fill="#9be8a5"/><path d="M6 8 A8 8 0 0 1 22 8 M10 8 A4 4 0 0 1 18 8" fill="none" stroke="#15163a" stroke-width="2.2" stroke-linecap="round"/>'
+};
+function cardPicture(type) { return ART[type] ? '<svg width="44" height="31" viewBox="-36 -33 72 51" aria-hidden="true">' + ART[type] + '</svg>' : ICON[type]; }
 function nodeSvg(n, showIp) {
-  let art;
-  if (n.type === 'sw') art = '<rect x="-34" y="-14" width="68" height="28" rx="6" fill="#4d8dff" stroke="#15163a" stroke-width="2.5"/>' + [0, 1, 2, 3, 4].map(function (i) { return '<rect x="' + (-28 + i * 12) + '" y="-2" width="8" height="8" rx="1.5" fill="#15163a"/><circle cx="' + (-24 + i * 12) + '" cy="-8" r="1.8" fill="#9be8a5"/>'; }).join('');
-  else if (n.type === 'router') art = '<path d="M-22 -8 L-28 -30 M22 -8 L28 -30" stroke="#15163a" stroke-width="4" stroke-linecap="round"/><rect x="-34" y="-10" width="68" height="26" rx="8" fill="#ff9f45" stroke="#15163a" stroke-width="2.5"/><circle cx="-20" cy="3" r="3" fill="#9be8a5"/><circle cx="-8" cy="3" r="3" fill="#9be8a5"/><path d="M6 8 A8 8 0 0 1 22 8 M10 8 A4 4 0 0 1 18 8" fill="none" stroke="#15163a" stroke-width="2.2" stroke-linecap="round"/>';
-  else art = '<text y="14" text-anchor="middle" font-size="40">' + ICON[n.type] + '</text>';
+  const art = ART[n.type] || '<text y="14" text-anchor="middle" font-size="40">' + ICON[n.type] + '</text>';
   return '<g class="nw-node" data-id="' + n.id + '" transform="translate(' + n.x + ' ' + n.y + ')"><rect class="bg" x="-48" y="-40" width="96" height="76" rx="16"/>' + art +
     '<text y="54" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">' + L.esc(n.name) + '</text>' + (showIp && (n.ip || HOST[n.type]) ? '<text y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="' + (!n.ip ? '#ff9aa8' : n.ip.indexOf(NETPART + '.') === 0 ? '#9be8a5' : '#ffb52e') + '" font-family="monospace">' + (n.ip || 'no IP address') + '</text>' : '') + '</g>';
 }
@@ -135,7 +138,7 @@ function build(body, api, year, lv) {
   function infoCard(id) {
     const n = N.nodes[id], old = body.querySelector('.nw-dlg'); if (old) old.remove();
     bubble(id, KIND[n.type].toUpperCase(), 1400); log('<b>' + L.esc(n.name) + '</b>: ' + INFO[n.type]);
-    const d = L.el('div', 'nw-dlg', '<div class="card"><h4>' + ICON[n.type || 'pc'] + ' ' + L.esc(n.name) + '</h4><p class="info">' + L.esc(INFO[n.type]) + '</p><div class="row"><button type="button" class="btn primary" data-a="ok">Got it</button></div></div>');
+    const d = L.el('div', 'nw-dlg', '<div class="card"><h4>' + cardPicture(n.type) + ' ' + L.esc(n.name) + '</h4><p class="info">' + L.esc(INFO[n.type]) + '</p><div class="row"><button type="button" class="btn primary" data-a="ok">Got it</button></div></div>');
     body.querySelector('.nw-board').appendChild(d);
     const ok = d.querySelector('[data-a="ok"]'), go = function () { if (!d.isConnected) return; d.remove(); api.check({ t: 'info', id: id }); };
     ok.addEventListener('click', go); d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') go(); }); ok.focus();

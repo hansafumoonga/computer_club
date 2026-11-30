@@ -28,6 +28,7 @@ const SP = CC.sprites, A = CC.audio, W = 800, H = 450, ROWS = ['1234567890', 'QW
 const ICON = { fruit: '🍉', balloon: '🎈', bug: '🐞', mix: '🎉' };
 const CONFETTI = ['#ff5c72', '#ff9f45', '#ffd23f', '#6bcb77', '#22c6c6', '#a77bff', '#ff9ae0'];
 let stage, ctx, loop, built = false, t = 0, particles, items, halves, spawnIn, popped, missed, bubble, bubbleT, lvIdx = 0, state = 'choose', streak, spawned, hintT, kbdCells = {}, lastKind = '', chooserSel = 0;
+let doneTimer = 0;                       // the short pause between a finished level and its "done" screen: the level chooser waits for it
 const best = {};                         // stars earned this visit (nothing is saved)
 
 function build() {
@@ -41,6 +42,7 @@ function build() {
 
 /* ---------------- level chooser ---------------- */
 function chooser() {
+  if (doneTimer) return;
   state = 'choose'; CC.ui.close();
   const ov = CC.ui.show(stage, {
     emojiEl: CC.icons.el(CC.icons.game('fruit')), title: 'Pick a level',
@@ -111,7 +113,7 @@ function pop(f, fromGolden) {
     else say({ fruit: ['Yum! 🍓', 'Tasty!', 'Juicy!', 'Nice slice!'], balloon: ['Pop!', 'Boing! 🎈', 'Nice pop!', 'Pop pop!'], bug: ['Squashed!', 'Got it! 🐞', 'Bug gone!', 'Nice one!'] }[f.theme][popped % 4]);
   }
   highlight();
-  if (popped >= SLICE_LEVELS[lvIdx].goal && state === 'play') { state = 'done'; setTimeout(function () { if (CC.modeShown('fruit')) levelDone(); }, 900); }
+  if (popped >= SLICE_LEVELS[lvIdx].goal && state === 'play') { state = 'done'; doneTimer = setTimeout(function () { doneTimer = 0; if (CC.modeShown('fruit')) levelDone(); }, 900); }
 }
 function levelDone() {
   const st = missed <= 1 ? 3 : missed <= 4 ? 2 : 1; best[lvIdx] = Math.max(best[lvIdx] || 0, st);
@@ -173,7 +175,7 @@ CC.modes.fruit = {
   makey: false,
   enter: function () {
     CC.audio.init(); build(); items = []; halves = []; popped = 0; missed = 0; streak = 0; particles.clear(); bubbleT = 0; hintT = 0; highlight();
-    loop.start(); chooser();
+    clearTimeout(doneTimer); doneTimer = 0; loop.start(); chooser();
   },
   exit: function () { if (built) loop.stop(); CC.ui.close(); },
   onKeyDown: function (e) {

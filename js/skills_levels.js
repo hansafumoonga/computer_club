@@ -102,7 +102,7 @@ const LEVELS = [
   tasks: [
     { type: 'drag', say: 'Drag the ball into the box ⚽➡️📦', win: 'Goal! You dragged it! ⚽', demo: true, drop: 'box',
       pieces: [{ id: 'ball', e: '⚽', s: 10, x: 20, y: 28 }], zones: [{ id: 'box', for: 'ball', e: '📦', x: 76, y: 32, s: 22 }] },
-    { type: 'drag', say: 'Drag the roof to the house 🏠', win: 'Amazing! You built a house! 🏠⭐⭐⭐', demo: true, drop: 'house', scene: 'House',
+    { type: 'drag', say: 'Build the house 🏠 Drag each piece to its place', win: 'Amazing! You built a house! 🏠⭐⭐⭐', demo: true, drop: 'house', scene: 'House',
       pieces: [
         { id: 'roof', svg: ART.roof, w: 38, h: 13, z: 3 }, { id: 'walls', svg: ART.walls, w: 30, h: 18, z: 1 }, { id: 'door', svg: ART.door, w: 6, h: 10, z: 2 },
         { id: 'win1', kind: 'window', svg: ART.window, w: 6, h: 6, z: 2 },
@@ -111,7 +111,7 @@ const LEVELS = [
       zones: [
         { for: 'roof', x: 44, y: 22.5 }, { for: 'walls', x: 44, y: 38 }, { for: 'door', x: 44, y: 42 }, { for: 'win1', x: 34.5, y: 35 }, { for: 'win2', x: 53.5, y: 35, min: 2 },
         { for: 'chim', x: 54, y: 19.5, min: 2 }, { for: 'sun', x: 68, y: 10, min: 3 }, { for: 'tree', x: 69, y: 40, min: 3 }] },
-    { type: 'drag', say: 'Plant the garden 🌻 Drag each flower to the soil', win: 'Beautiful garden! 🌻🌷🌹', min: 2, drop: 'garden', scene: 'Garden',
+    { type: 'drag', say: 'Plant the garden 🌻 Drag each piece to its place', win: 'Beautiful garden! 🌻🌷🌹', min: 2, drop: 'garden', scene: 'Garden',
       base: [{ e: '', x: 50, y: 48, w: 46, h: 6, cls: 'soil' }],
       pieces: [{ id: 'f1', kind: 'flower', e: '🌻', s: 9 }, { id: 'f2', kind: 'flower', e: '🌷', s: 9 }, { id: 'f3', kind: 'flower', e: '🌹', s: 9 }, { id: 'tr', e: '🌳', s: 13 }, { id: 'sun', e: '☀️', s: 11 }, { id: 'can', e: '🚿', s: 9 }],
       zones: [{ for: 'f1', x: 36, y: 46 }, { for: 'f2', x: 50, y: 46 }, { for: 'f3', x: 64, y: 46 }, { for: 'tr', x: 66, y: 33 }, { for: 'sun', x: 50, y: 10 }, { for: 'can', x: 34, y: 37 }] }
@@ -121,12 +121,12 @@ const LEVELS = [
 { id: 5, title: 'Build and Drive', world: 'road', badge: 'Amethyst', gem: 'amethyst', icon: '🚗',
   intro: 'More building! Hold the button, drag the piece and release it in the correct position. 🚗',
   tasks: [
-    { type: 'drag', say: 'Build a car! 🚗 Drag the wheels to the car', win: 'Vroom vroom! You built a car! 🚗⭐⭐⭐', drop: 'car', scene: 'Car',
+    { type: 'drag', say: 'Build a car! 🚗 Drag each piece to its place', win: 'Vroom vroom! You built a car! 🚗⭐⭐⭐', drop: 'car', scene: 'Car',
       base: [{ e: '', x: 50, y: 53, w: 52, h: 5, cls: 'road' }],
       pieces: [{ id: 'body', svg: ART.carBody, w: 40, h: 12, z: 1 }, { id: 'w1', kind: 'wheel', svg: ART.wheel, w: 9, h: 9, z: 3 }, { id: 'w2', kind: 'wheel', svg: ART.wheel, w: 9, h: 9, z: 3 },
         { id: 'top', svg: ART.carTop, w: 22, h: 9, z: 0 }, { id: 'c1', kind: 'win', svg: ART.carWin, w: 8, h: 6, z: 2, min: 2 }, { id: 'light', svg: ART.light, w: 3, h: 3, z: 2, min: 2 }],
       zones: [{ for: 'body', x: 50, y: 44 }, { for: 'w1', x: 38, y: 50 }, { for: 'w2', x: 62, y: 50 }, { for: 'top', x: 50, y: 34.5 }, { for: 'c1', x: 50, y: 36.5, min: 2 }, { for: 'light', x: 68, y: 43, min: 2 }] },
-    { type: 'drag', say: 'Build the farm 🚜 Drag the animals to the farm', win: 'What a lovely farm! 🐄🐔🚜', min: 2, drop: 'farm', scene: 'Farm',
+    { type: 'drag', say: 'Build the farm 🚜 Drag each piece to its place', win: 'What a lovely farm! 🐄🐔🚜', min: 2, drop: 'farm', scene: 'Farm',
       base: [{ e: '', x: 50, y: 50, w: 52, h: 14, cls: 'grass' }],
       pieces: [{ id: 'cow', e: '🐄', s: 11 }, { id: 'hen', e: '🐔', s: 9 }, { id: 'trac', e: '🚜', s: 12 }, { id: 'tree', e: '🌳', s: 13 }, { id: 'fence', e: '🚧', s: 9 }, { id: 'corn', e: '🌽', s: 9 }],
       zones: [{ for: 'cow', x: 40, y: 41 }, { for: 'hen', x: 50, y: 47 }, { for: 'trac', x: 62, y: 41 }, { for: 'tree', x: 70, y: 27 }, { for: 'fence', x: 31, y: 46 }, { for: 'corn', x: 71, y: 49 }] },

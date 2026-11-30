@@ -39,6 +39,7 @@ const COLORS = ['#ff8fa8', '#ffc070', '#ffe666', '#7ee08a', '#6adcec', '#a898ff'
 const GAP = 8, PAD = 18;
 const $ = function (id) { return document.getElementById(id); };
 let level = 0, grid = [], words = [], cellEls = [], found = {}, sel = null, cursor = null, firstClick = null, built = false, size = 7, stageEl = null, dragging = false, cell = 44;
+let doneTimer = 0;   // the short pause between finding the last word and the "done" screen: the level buttons and 🔀 wait for it, so the star always goes to the puzzle that was solved
 const stars = {};                         // stars earned this visit (not saved anywhere)
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -106,7 +107,7 @@ function renderLevels() {
   LEVELS.forEach(function (lv, i) {
     const b = document.createElement('button'); b.className = 'wh-lvl' + (i === level ? ' cur' : '') + (stars[i] ? ' done' : ''); b.textContent = i + 1; b.setAttribute('aria-label', 'level ' + (i + 1));
     if (stars[i]) { const s = document.createElement('i'); s.textContent = '⭐'; b.appendChild(s); }
-    b.addEventListener('click', function () { b.blur(); CC.audio.init(); level = i; newRound(); });
+    b.addEventListener('click', function () { b.blur(); CC.audio.init(); if (doneTimer) return; level = i; newRound(); });
     box.appendChild(b);
   });
 }
@@ -144,7 +145,7 @@ function check(cells) {
   if (!w) return false;
   found[w.word] = true; CC.sfx.good(); CC.audio.tone(1175, { delay: 0.12, dur: 0.25, vol: 0.12 });
   sel = null; firstClick = null; paint();
-  if (words.every(function (x) { return found[x.word]; })) setTimeout(function () { if (CC.modeShown('words')) levelDone(); }, 700);
+  if (words.every(function (x) { return found[x.word]; })) doneTimer = setTimeout(function () { doneTimer = 0; if (CC.modeShown('words')) levelDone(); }, 700);
   return true;
 }
 function levelDone() {
@@ -189,9 +190,9 @@ CC.modes.words = {
       $('wh-grid').addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
       window.addEventListener('resize', function () { if (grid.length && !$('mode-words').hidden) { fit(); paint(); } });
       $('wh-hint').addEventListener('click', function () { this.blur(); hint(); });
-      $('wh-new').addEventListener('click', function () { this.blur(); newRound(); });
+      $('wh-new').addEventListener('click', function () { this.blur(); if (!doneTimer) newRound(); });
     }
-    level = 0; newRound();
+    clearTimeout(doneTimer); doneTimer = 0; level = 0; newRound();
   },
   exit: function () { CC.ui.close(); },
   onKeyDown: function (e) {

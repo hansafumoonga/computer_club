@@ -1,7 +1,7 @@
 /* skills.js - Click & Type Quest: the reusable engine.
    One "activity" per task type (move / pick / drag / connect / dbl / right / type ...), all sharing the same
    teaching loop: say -> demonstrate -> highlight -> wait -> detect -> gentle feedback -> celebrate -> next.
-   Content lives in skills_levels.js. Progress is kept in memory for this visit (no storage, no network). */
+   Content lives in skills_levels.js. Progress is kept on this computer for a few hours (CC.keep), separately for each year; nothing is sent anywhere. */
 (function () {
 'use strict';
 const CC = window.CC, DATA = CC.SKILLS, LEVELS = DATA.LEVELS, WORLD = DATA.WORLD;
@@ -29,17 +29,25 @@ const S = {
   stats: {}, seen: {}, badges: {},
   level: null, tasks: [], ti: 0, t: null, act: null,
   mistakes: 0, fails: 0, adaptK: 1, slowA: false,
-  locked: false, paused: false, finished: false, timers: [], idleTimer: 0, demoTok: 0, ptr: null, caps: false, lastSay: ''
+  locked: false, paused: false, finished: false, timers: [], idleTimer: 0, demoTok: 0, ptr: null, caps: false, lastSay: '', held: null, replay: false
 };
-SKILLS.forEach(function (s) { S.stats[s.id] = { ok: 0, bad: 0 }; });
-(function () { const k = CC.keep.load('skills'); if (k) { S.done = k.done || {}; S.stars = k.stars || {}; S.badges = k.badges || {}; S.name = k.name || ''; Object.keys(k.stats || {}).forEach(function (id) { if (S.stats[id]) S.stats[id] = k.stats[id]; }); } })();
-function keepProgress() { CC.keep.save('skills', { done: S.done, stars: S.stars, badges: S.badges, stats: S.stats, name: S.name }); }
+/* each year keeps its own progress, so on a shared computer one year's levels never count for another year.
+   (unkept holds it only when the browser will not store anything, as in some private windows) */
+const unkept = {};
+function loadProgress() {
+  const k = CC.keep.load('skills_y' + S.year) || unkept[S.year] || {};
+  S.done = k.done || {}; S.stars = k.stars || {}; S.badges = k.badges || {}; S.name = k.name || '';
+  SKILLS.forEach(function (s) { S.stats[s.id] = (k.stats && k.stats[s.id]) || { ok: 0, bad: 0 }; });
+}
+function keepProgress() { const v = { done: S.done, stars: S.stars, badges: S.badges, stats: S.stats, name: S.name }; unkept[S.year] = CC.keep.save('skills_y' + S.year, v) ? null : v; }
+loadProgress();
 
 /* ---------- small helpers ---------- */
 const E = { stage: null, items: null, svg: null, say: null, sub: null, buddy: null, dots: null, cursor: null, mouse: null, typeBox: null, kb: null, caps: null, overlay: null };
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function later(fn, ms) { const id = setTimeout(function () { const i = S.timers.indexOf(id); if (i >= 0) S.timers.splice(i, 1); fn(); }, ms); S.timers.push(id); return id; }
-function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; clearInterval(S.tick); S.tick = 0; cancelAnimationFrame(S.raf); clearTimeout(S.idleTimer); }
+/* stops everything the current step started: its timers, anything waiting for Play, and a demonstration still running (a new demoTok cancels it) */
+function clearTimers() { S.timers.forEach(clearTimeout); S.timers = []; clearInterval(S.tick); S.tick = 0; cancelAnimationFrame(S.raf); clearTimeout(S.idleTimer); S.demoTok++; S.demoOn = false; S.held = null; S.replay = false; }
 function speedMul() { return (S.opt.slow ? 1.7 : 1) * (S.slowA ? 1.4 : 1); }
 function kScale() { return ({ 1: 1.3, 2: 1.1, 3: 1 })[S.year] * S.adaptK; }
 function toU(e) { const r = E.stage.getBoundingClientRect(); return { x: (e.clientX - r.left) / (r.width / 100), y: (e.clientY - r.top) / (r.width / 100) }; }
@@ -216,7 +224,7 @@ function good(msg) {
   rec(skillOf(S.t), true); sfx('good'); confetti(14);
   const words = msg || S.t.win || pick(PRAISE), tok = S.demoTok; say(words, 'cheer', '');
   markDot(S.ti);
-  Promise.all([voiceP(words), new Promise(function (r) { later(r, 1200 * speedMul()); })]).then(function () { if (tok !== S.demoTok || !S.finished) return; if (S.ti + 1 >= S.tasks.length) finishLevel(); else beginTask(S.ti + 1); });
+  Promise.all([voiceP(words), new Promise(function (r) { later(r, 1200 * speedMul()); })]).then(function () { unpaused(function () { if (tok !== S.demoTok || !S.finished) return; if (S.ti + 1 >= S.tasks.length) finishLevel(); else beginTask(S.ti + 1); }); });
 }
 function oops(msg, noCount) {
   if (S.finished) return;
@@ -230,7 +238,7 @@ function helpTogether() {
   S.locked = true; S.demoTok++;
   say("Let's try together! Watch the pointer. 👀", 'watch', ''); const tk = S.demoTok;
   S.hintLevel = (S.hintLevel || 0) + 1;
-  voiceP("Let's try together. Watch me.").then(function () { if (tk === S.demoTok && !S.finished) { S.simplified = true; S.tasks[S.ti].demo = true; beginTask(S.ti, false); } });
+  voiceP("Let's try together. Watch me.").then(function () { unpaused(function () { if (tk === S.demoTok && !S.finished) { S.simplified = true; S.tasks[S.ti].demo = true; beginTask(S.ti, false); } }); });
 }
 
 function viewGem(lv, back) { CC.rewards.gem(lv.gem, { title: lv.badge, game: 'Level ' + lv.id + ' · ' + DATA.NAME }, back); }
@@ -256,11 +264,20 @@ function repeatHelp() { if (!S.act || S.finished || CC.ui.active) return; S.idle
 function restartTask() { if (!S.level || CC.ui.active) return; S.paused = false; beginTask(S.ti, true); }
 function togglePause() {
   if (!S.level || S.view !== 'play') return;
-  if (S.paused) { S.paused = false; CC.ui.close(); return; }
+  if (S.paused) { CC.ui.close(); resume(); return; }
   if (CC.ui.active) return;
   S.paused = true; stopVoice();
-  CC.ui.show(E.stage, { emoji: '⏸️', title: 'Paused', buttons: [{ icon: '▶', label: 'Play', primary: true, keys: ['Enter', 'Space'], fn: function () { S.paused = false; } },
+  if (S.demoOn) { S.demoTok++; S.demoOn = false; curHide(); if (S.act.resetDemo) S.act.resetDemo(); S.replay = true; }   /* Buddy stops too, and shows it again after Play */
+  CC.ui.show(E.stage, { emoji: '⏸️', title: 'Paused', buttons: [{ icon: '▶', label: 'Play', primary: true, keys: ['Enter', 'Space'], fn: resume },
     { icon: '🗺️', label: '', fn: function () { S.paused = false; showHome(); } }] });
+}
+/* anything due while the game is paused (the next step, or Buddy's help) waits for Play */
+function unpaused(fn) { if (S.paused) S.held = fn; else fn(); }
+function resume() {
+  if (!S.paused) return;
+  S.paused = false;
+  const held = S.held, replay = S.replay; S.held = null; S.replay = false;
+  if (held) held(); else if (replay) runDemo(); else if (S.view === 'play' && !S.locked && !S.finished) armIdle();
 }
 
 /* =====================================================================
@@ -307,9 +324,10 @@ ACT.move = function (t) {
     move: function (e) { S.ptr = toU(e); touch(); },
     async demo() {
       const from = { x: def.x > 50 ? 14 : 86, y: def.y > 30 ? 12 : 44 }, nm = def.n || 'target';
-      curShow(from.x, from.y); await wait(300);
+      curShow(from.x, from.y); if (!(await wait(300))) return;
       if (!(await step('Watch the pointer. It glides to the ' + nm + '.', function () { return curMove(def.x + (mv ? 4 : 0), def.y, 1900); }))) return;
-      await wait(250); await step('Now you try. Move the pointer to the ' + nm + '.');
+      if (!(await wait(250))) return;
+      await step('Now you try. Move the pointer to the ' + nm + '.');
     },
     simplify: function () { }
   };
@@ -349,10 +367,10 @@ ACT.pick = function (t) {
     contextmenu: function () { oops('Use the LEFT mouse button to click.', true); },
     async demo() {
       const id = targets[0], b = nodes[id]; if (!b) return;
-      curShow(b._x > 50 ? 12 : 88, 46); await wait(300);
+      curShow(b._x > 50 ? 12 : 88, 46); if (!(await wait(300))) return;
       if (!(await step('Watch the pointer. It moves to the ' + nameOf(id) + '.', function () { return curMove(b._x, b._y, 1800); }))) return;
-      if (!(await step('Press the left mouse button. Click!', function () { return curClick('left').then(function (ok) { b.classList.add('wig'); return ok; }); }))) return;
-      await wait(350); b.classList.remove('wig'); await step('Now you try!');
+      if (!(await step('Press the left mouse button. Click!', function () { return curClick('left').then(function (ok) { if (ok) b.classList.add('wig'); return ok; }); }))) return;
+      const on = await wait(350); b.classList.remove('wig'); if (on) await step('Now you try!');
     }
   };
 };
@@ -469,7 +487,7 @@ ACT.drag = function (t) {
     async demo() {
       const pn = pNode[pieces[0].id], zn = freeZoneFor(pn); if (!pn || !zn) return;
       const hx = pn._home.x, hy = pn._home.y, spot = t.drop || 'spot';
-      pn.classList.remove('back'); curShow(hx + 16, hy + 12); await wait(300);
+      pn.classList.remove('back'); curShow(hx + 16, hy + 12); if (!(await wait(300))) return;
       if (!(await step('First, move the pointer onto the piece.', function () { return curMove(hx, hy, 1500); }))) return;
       if (!(await step('Now press and hold the left button.', function () { E.cursor.classList.add('down'); setMouse('hold'); sfx('pickup'); pn.classList.add('demo'); pn.style.zIndex = 100; return tween(450, function (e) { pn.style.setProperty('--sc', pn._sc + (1 - pn._sc) * e); }); }))) return;
       if (!(await step('Keep holding, and drag it to the ' + spot + '.', function () { return tween(2300, function (e) { const x = hx + (zn._x - hx) * e, y = hy + (zn._y - hy) * e; curSet(x, y); place(pn, x, y); }); }))) return;
@@ -548,7 +566,7 @@ ACT.connect = function (t) {
     cancel: function () { if (from) { if (line && line.parentNode) E.svg.removeChild(line); line = null; from = null; setMouse('none'); } },
     async demo() {
       const id = Object.keys(nodes.L)[0], a = nodes.L[id], b = nodes.R[t.pairs[id]];
-      curShow(a._x - 14, a._y + 12); await wait(300);
+      curShow(a._x - 14, a._y + 12); if (!(await wait(300))) return;
       if (!(await step('Move the pointer onto the ' + (a._name || 'picture') + '.', function () { return curMove(a._x, a._y, 1400); }))) return;
       const l = mkLine(a, 0);
       if (!(await step('Press and hold the left button.', function () { E.cursor.classList.add('down'); setMouse('hold'); sfx('pickup'); return wait(500); }))) return;
@@ -574,15 +592,16 @@ ACT.dbl = function (t) {
       if (last && now - last.t > gap()) { oops('A little faster! Click, click! 🐰'); }
       else say('Good! One more click, quickly!', 'calm', '👆👆 Click, click!');
       last = { t: now, p: p }; wiggle(b); sfx('clink');
-      later(function () { if (last && !S.finished) { last = null; oops('Click TWICE, quickly. Click, click! 🐰'); } }, gap() + 150);
+      later(function () { if (last && !S.finished && !S.paused) { last = null; oops('Click TWICE, quickly. Click, click! 🐰'); } }, gap() + 150);
     },
     contextmenu: function () { oops('That was the RIGHT button. Use the LEFT one: click, click!', true); },
     async demo() {
-      curShow(b._x > 50 ? 14 : 86, 46); await wait(300);
+      curShow(b._x > 50 ? 14 : 86, 46); if (!(await wait(300))) return;
       if (!(await step('Move the pointer to the treasure box.', function () { return curMove(b._x, b._y, 1600); }))) return;
       if (!(await step('Click once with the left button.', function () { return curClick('left').then(function (ok) { wiggle(b); return ok; }); }))) return;
-      if (!(await step('Now click again, quickly. Click, click!', function () { return curClick('left').then(function (ok) { open(true); return ok; }); }))) return;
-      await wait(700); close(); await step('Now you try!');
+      if (!(await step('Now click again, quickly. Click, click!', function () { return curClick('left').then(function (ok) { if (ok) open(true); return ok; }); }))) return;
+      if (!(await wait(700))) return;
+      close(); await step('Now you try!');
     },
     resetDemo: close
   };
@@ -617,8 +636,9 @@ ACT.right = function (t) {
       curShow(b._x > 50 ? 14 : 86, 46);
       if (!(await step('Your mouse has two buttons. A left button, and a right button.', function () { setMouse('left'); return wait(1100).then(function () { setMouse('right'); return wait(1000); }).then(function (ok) { setMouse('none'); return ok; }); }))) return;
       if (!(await step('Move the pointer to the treasure box.', function () { return curMove(b._x, b._y, 1500); }))) return;
-      if (!(await step('Now press the right button.', function () { return curClick('right').then(function (ok) { openMenu(b._x + 4, b._y + 2); return ok; }); }))) return;
-      await step('A menu opens! Then pick one choice with the left button.', function () { return wait(1500); }); closeMenu();
+      if (!(await step('Now press the right button.', function () { return curClick('right').then(function (ok) { if (ok) openMenu(b._x + 4, b._y + 2); return ok; }); }))) return;
+      if (!(await step('A menu opens! Then pick one choice with the left button.', function () { return wait(1500); }))) return;
+      closeMenu();
     },
     resetDemo: closeMenu, destroy: closeMenu
   };
@@ -804,7 +824,7 @@ function showHome() {
   const bar = el('div', 'sk-setup');
   const yrs = el('div', 'sk-years', '<span>I am in Year</span>');
   [1, 2, 3].forEach(function (y) { const b = el('button', 'btn yr' + (S.year === y ? ' on' : ''), String(y)); b.type = 'button'; b.setAttribute('aria-label', 'Year ' + y);
-    b.addEventListener('click', function () { b.blur(); S.year = y; yrs.querySelectorAll('.yr').forEach(function (x, i) { x.classList.toggle('on', i + 1 === y); }); }); yrs.appendChild(b); });
+    b.addEventListener('click', function () { b.blur(); const typed = S.name; S.year = y; loadProgress(); if (!S.name) S.name = typed; showHome(); }); yrs.appendChild(b); });
   if (!S.fixedYear) bar.appendChild(yrs);
   const nm = el('input', 'sk-name'); nm.type = 'text'; nm.maxLength = 20; nm.placeholder = '✏️ My name'; nm.value = S.name; nm.setAttribute('aria-label', 'My name');
   nm.addEventListener('input', function () { S.name = nm.value; keepProgress(); }); bar.appendChild(nm);
@@ -819,7 +839,7 @@ function showHome() {
   });
   home.appendChild(map);
   const shelf = el('div', 'sk-shelf'); shelf.setAttribute('aria-label', 'my gems');
-  LEVELS.forEach(function (lv) { const g = el('span', 'sk-gemslot' + (S.done[lv.id] ? ' got' : ''), gemSvg(lv, 44)); g.title = S.done[lv.id] ? 'See my ' + lv.badge : 'Level ' + lv.id; if (S.done[lv.id]) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.addEventListener('click', function () { viewGem(lv, null); }); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewGem(lv, null); } }); } shelf.appendChild(g); });
+  LEVELS.forEach(function (lv) { const g = el('span', 'sk-gemslot' + (S.done[lv.id] ? ' got' : ''), gemSvg(lv, 44)); g.title = S.done[lv.id] ? 'See my ' + lv.badge : 'Level ' + lv.id; if (S.done[lv.id]) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.addEventListener('click', function () { viewGem(lv, null); }); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); viewGem(lv, null); } }); } shelf.appendChild(g); });
   home.appendChild(shelf);
   const opts = el('div', 'sk-opts');
   opts.appendChild(toggleBtn('Sound', 'sound', '🔊')); opts.appendChild(toggleBtn('Voice', 'voice', '🗣️')); opts.appendChild(toggleBtn('High contrast', 'contrast', '🌓'));
@@ -1020,9 +1040,10 @@ function showCertificate() {
 /* ---------- plug into the Computer Club hub ---------- */
 CC.modes.skills = {
   makey: false,
-  enter: function (a) { S.fixedYear = !!(a && a.year >= 1 && a.year <= 3); if (S.fixedYear) S.year = a.year; applyTheme(); showHome(); },
+  enter: function (a) { S.fixedYear = !!(a && a.year >= 1 && a.year <= 3); if (S.fixedYear) S.year = a.year; loadProgress(); applyTheme(); showHome(); },
   exit: function () { clearTimers(); stopVoice(); S.view = 'home'; S.act = null; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { } if (CC.audio.master) CC.audio.master.gain.value = 0.8; },
   onKeyDown: function (e) {
+    if (document.querySelector('.rw-screen')) return;            // a gem or certificate screen is open on top: keys must not start a level behind it
     if (S.view === 'home' && e.key === 'Enter' && !(e.target && /^(INPUT|BUTTON)$/.test(e.target.tagName))) { e.preventDefault(); CC.audio.init(); startLevel(nextLevel()); return; }
     if (physicalKey(e)) e.preventDefault();
     else if (S.view === 'play' && (e.code === 'Space') && e.target && e.target.tagName === 'BUTTON') e.preventDefault();

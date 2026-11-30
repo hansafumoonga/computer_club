@@ -111,7 +111,10 @@ L.lesson = function (cfg) {   // { root, slides: [{ h, p: [lines], art (html), s
   q('.lb-prev').addEventListener('click', function (e) { e.currentTarget.blur(); w.focus(); if (i) { i--; show(); } });
   q('.lb-skip').addEventListener('click', done); q('.lb-back').addEventListener('click', function () { L.hush(); cfg.onHome(); });
   q('.lb-voice').addEventListener('click', function (e) { e.currentTarget.blur(); const was = L.voiceOn; L.voiceOn = true; read(); L.voiceOn = was; });
-  w.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); next(); } else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); i--; show(); } });
+  w.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('button')) { e.stopPropagation(); return; }   /* a button with the focus does its own job: Back goes back, Skip skips */
+    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); next(); } else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); i--; show(); }
+  });
   if (cfg.over) cfg.over.style.display = 'none'; else cfg.root.innerHTML = '';
   cfg.root.appendChild(w); show(); setTimeout(function () { if (w.isConnected) w.focus(); }, 60);
 };

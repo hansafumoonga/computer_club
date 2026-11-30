@@ -367,6 +367,7 @@
 .nw-dlg{position:absolute;inset:0;z-index:20;background:rgba(15,16,48,.8);display:flex;align-items:center;justify-content:center;padding:12px}
 .nw-dlg .card{background:#fff;color:#1a1b3f;border-radius:16px;padding:18px 22px;width:min(440px,96%);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .nw-dlg h4{margin:0 0 12px;font-size:1.2rem}
+.nw-dlg h4 svg{vertical-align:middle}
 .nw-dlg .ipr{display:flex;align-items:center;justify-content:center;gap:4px}
 .nw-dlg .ipr b{font-size:1.6rem}
 .nw-dlg input{width:68px;font:inherit;font-family:Consolas,"Courier New",monospace;font-size:1.6rem;font-weight:bold;text-align:center;padding:.2em 0;border-radius:10px;border:3px solid #9aa0d8}

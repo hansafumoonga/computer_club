@@ -176,6 +176,7 @@ OPS.bold = function () { format('b', 'bold'); }; OPS.italic = function () { form
 const KEYMAP = { a: 'all', c: 'copy', x: 'cut', v: 'paste', z: 'undo', y: 'redo', b: 'bold', i: 'italic', u: 'under', f: 'find', s: 'save', p: 'print' };
 
 function showPrint() {
+  if (S.el.print) S.el.print.remove();                        // one preview at a time
   const ov = el('div', 'sh-print'); ov.innerHTML = '<div class="pg"><h4>notes.txt</h4><p>' + S.el.doc.innerHTML + '</p></div><button class="btn primary" type="button">✖ Close</button>';
   ov.querySelector('button').addEventListener('click', function () { ov.remove(); S.el.print = null; }); S.el.win.appendChild(ov); S.el.print = ov;
 }

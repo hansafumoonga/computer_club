@@ -20,7 +20,9 @@ function bestOf(door, lv) { return S.best[door + ':' + lv] || null; }
 function doneCount(door) { return BUILDS.filter(function (b) { const x = bestOf(door, b.id); return x && x.stars >= 1; }).length; }
 /* progress is not saved, so every picture is open and a learner can start where they stopped; the certificate comes with the last picture (the city) */
 function finalDone(door) { return doneCount(door) >= BUILDS.length; }   /* every picture built, not only the last one */
-function certEarned() { return finalDone('type') || finalDone('click'); }
+/* from a year's menu the certificate counts only that menu's door (Year 1 builds by clicking, Year 2 by typing), so one year's pictures never unlock another year's certificate */
+function certDoors() { return S.fixed ? [S.door] : ['type', 'click']; }
+function certEarned() { return certDoors().some(finalDone); }
 function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
 
 /* ---------- Bo, the building bear: a gentle guide with a slow, friendly voice. The voice is one already on this computer; nothing is sent anywhere. ---------- */
@@ -369,8 +371,8 @@ function update(dt) {
 /* ---------- certificate (the last picture, the city): A4 landscape, teal and sunshine ---------- */
 function certSvg(name) {
   const W = 1123, H = 794, n = (name || '').trim(), dt = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  const both = finalDone('type') && finalDone('click'), what = both ? 'Click & Build and Type & Build' : finalDone('type') ? 'Type & Build, by typing words' : 'Click & Build, using the mouse';
-  const stars = ['type', 'click'].reduce(function (t, d) { return t + BUILDS.reduce(function (u, b) { const x = bestOf(d, b.id); return u + (x ? x.stars : 0); }, 0); }, 0);
+  const done = certDoors().filter(finalDone), what = done.length === 2 ? 'Click & Build and Type & Build' : done[0] === 'type' ? 'Type & Build, by typing words' : 'Click & Build, using the mouse';
+  const stars = certDoors().reduce(function (t, d) { return t + BUILDS.reduce(function (u, b) { const x = bestOf(d, b.id); return u + (x ? x.stars : 0); }, 0); }, 0);
   const comic = "'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif", sans = "'Trebuchet MS','Segoe UI',Arial,sans-serif", mid = W / 2, city = BUILDS[9];
   let g = '<style>.bdc rect,.bdc circle,.bdc ellipse,.bdc polygon,.bdc path{stroke:#3a2f5a;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.bdc .ns{stroke:none}.bdc .bg *{stroke:none}</style>';
   g += '<defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset="1" stop-color="#fff7de"/></linearGradient><clipPath id="pic"><rect x="' + (mid - 175) + '" y="458" width="350" height="219" rx="18"/></clipPath></defs>';

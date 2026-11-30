@@ -90,14 +90,21 @@ function build(body, api, year, lv) {
     if (f.nf) return FULL ? CC.sheetfmt.format(v, NF[f.nf].code) : showNum(v, f.nf);
     return FULL ? CC.sheetfmt.format(v, undefined) : String(v);
   };
-  function value(ref, depth) {
+  /* work remembers the cells being worked out right now (on), so a formula that comes back to its own cell is caught at once, and the
+     answers already found (got), so each cell is worked out only once however many times a formula uses it */
+  function value(ref, work) {
     if (FULL) return fullValue(ref);
-    const raw = (G.cells[ref] || '').trim(); depth = depth || 0;
+    const raw = (G.cells[ref] || '').trim();
     if (raw[0] !== '=') return isNum(raw) ? Number(raw) : raw;
-    if (depth > 24) return '#LOOP!';
+    work = work || { on: {}, got: {} };
+    if (work.on[ref]) return '#LOOP!';
+    if (!(ref in work.got)) { work.on[ref] = true; work.got[ref] = formula(raw, work); delete work.on[ref]; }
+    return work.got[ref];
+  }
+  function formula(raw, work) {
     let x = raw.slice(1).toUpperCase().replace(/\s+/g, ''), err = '', guard = 0;
     if (x.indexOf('#REF!') >= 0) return '#REF!';
-    const get = function (q) { const v = value(q, depth + 1); if (typeof v === 'string' && v[0] === '#') err = err || v; return v; };
+    const get = function (q) { const v = value(q, work); if (typeof v === 'string' && v[0] === '#') err = err || v; return v; };
     const nums = function (list) { const out = []; list.split(',').forEach(function (p) { if (!p) return; const m = p.match(/^([A-F](?:10|[1-9])):([A-F](?:10|[1-9]))$/); if (m) rangeRefs(m[1], m[2]).forEach(function (q) { const v = get(q); if (typeof v === 'number') out.push(v); }); else if (/^[A-F](10|[1-9])$/.test(p)) { const v = get(p); if (typeof v === 'number') out.push(v); } else if (isNum(p)) out.push(Number(p)); else err = err || '#NAME?'; }); return out; };
     while (FNRE.test(x) && guard++ < 12) x = x.replace(FNRE, function (m, f, args) { const v = FN[f](nums(args)); if (isNaN(v)) { err = err || '#DIV/0!'; return '(0)'; } return '(' + v + ')'; });
     x = x.replace(REF, function (m) { const v = get(m); if (v === '') return '(0)'; if (typeof v !== 'number') { err = err || '#VALUE!'; return '(0)'; } return '(' + v + ')'; });
