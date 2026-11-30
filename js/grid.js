@@ -98,10 +98,10 @@ function build(body, api, year, lv) {
     if (raw[0] !== '=') return isNum(raw) ? Number(raw) : raw;
     work = work || { on: {}, got: {} };
     if (work.on[ref]) return '#LOOP!';
-    if (!(ref in work.got)) { work.on[ref] = true; work.got[ref] = formula(raw, work); delete work.on[ref]; }
+    if (!(ref in work.got)) { work.on[ref] = true; work.got[ref] = workOut(raw, work); delete work.on[ref]; }
     return work.got[ref];
   }
-  function formula(raw, work) {
+  function workOut(raw, work) {
     let x = raw.slice(1).toUpperCase().replace(/\s+/g, ''), err = '', guard = 0;
     if (x.indexOf('#REF!') >= 0) return '#REF!';
     const get = function (q) { const v = value(q, work); if (typeof v === 'string' && v[0] === '#') err = err || v; return v; };

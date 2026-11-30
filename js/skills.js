@@ -194,7 +194,7 @@ async function runDemo() {
   say(S.t.say, 'watch', '👀 Watch me!');
   await voiceP(S.t.say);
   if (tok !== S.demoTok) return;
-  try { await S.act.demo(); } catch (err) { /* a cancelled demo just ends */ }
+  try { await S.act.demo(); } catch (err) { console.error(err); }   /* a cancelled demo simply returns, so anything thrown is a real fault: show it, never hide it */
   if (tok !== S.demoTok) return;
   S.demoOn = false; curHide(); if (S.act.resetDemo) S.act.resetDemo();
   ready();
@@ -335,7 +335,7 @@ ACT.move = function (t) {
 
 /* ---- PICK: click the right thing(s): one, several in any order, or in a set order ---- */
 ACT.pick = function (t) {
-  const k = kScale(), found = {}; let step = 0;
+  const k = kScale(), found = {}; let at = 0;   /* how many are found (never name this "step": step() is Buddy's narration, used by the demonstration below) */
   const targets = t.answer, ordered = !t.any;
   const nodes = {};
   t.items.forEach(function (d) {
@@ -343,8 +343,8 @@ ACT.pick = function (t) {
     const b = mkItem(d, { k: k * (t.needLook && S.hintLevel ? 1.9 : 1) }); E.items.appendChild(b); nodes[d.id] = b;
   });
   const nameOf = function (id) { const d = t.items.filter(function (i) { return i.id === id; })[0]; return d ? d.n : 'one'; };
-  const cur = function () { return ordered ? [targets[step]] : targets.filter(function (i) { return !found[i]; }); };
-  function showSay() { say(t.says && t.says[step] ? t.says[step] : t.say, 'calm', '👆 Your turn!'); }
+  const cur = function () { return ordered ? [targets[at]] : targets.filter(function (i) { return !found[i]; }); };
+  function showSay() { say(t.says && t.says[at] ? t.says[at] : t.say, 'calm', '👆 Your turn!'); }
   return {
     hl: function (on) { Object.keys(nodes).forEach(function (id) { nodes[id].classList.remove('hl'); });
       if (!on || (t.needLook && !S.hintLevel)) return;
@@ -355,18 +355,18 @@ ACT.pick = function (t) {
       const b = e.target.closest('.sk-item'); const id = b && b.dataset.id;
       if (!b || !nodes[id]) { oops('Almost! Click the picture, not the background.'); return; }
       if (found[id]) return;
-      const ok = ordered ? id === targets[step] : targets.indexOf(id) >= 0;
+      const ok = ordered ? id === targets[at] : targets.indexOf(id) >= 0;
       if (!ok) { wiggle(b); oops('That is the ' + nameOf(id) + '. Look for the ' + nameOf(cur()[0]) + '. 🔎'); return; }
       found[id] = true; b.classList.remove('hl'); b.classList.add('got'); sfx('pop'); rec(skillOf(t), true);
-      step++;
-      const left = ordered ? targets.length - step : targets.filter(function (i) { return !found[i]; }).length;
+      at++;
+      const left = ordered ? targets.length - at : targets.filter(function (i) { return !found[i]; }).length;
       if (!left) { good(); return; }
       say(pick(['Nice!', 'Yes! Keep going!', 'You got it!']), 'cheer', '');
       later(function () { if (!S.finished) { showSay(); if (S.act.hl) S.act.hl(true); } }, 600);
     },
     contextmenu: function () { oops('Use the LEFT mouse button to click.', true); },
     async demo() {
-      const id = targets[0], b = nodes[id]; if (!b) return;
+      const id = cur()[0], b = nodes[id]; if (!b) return;       /* show the next one to find, not one already done */
       curShow(b._x > 50 ? 12 : 88, 46); if (!(await wait(300))) return;
       if (!(await step('Watch the pointer. It moves to the ' + nameOf(id) + '.', function () { return curMove(b._x, b._y, 1800); }))) return;
       if (!(await step('Press the left mouse button. Click!', function () { return curClick('left').then(function (ok) { if (ok) b.classList.add('wig'); return ok; }); }))) return;
@@ -379,7 +379,7 @@ ACT.pick = function (t) {
 ACT.drag = function (t) {
   const pieces = t.pieces.filter(function (p) { return !p.min || S.year >= p.min; });
   const zones = t.zones.filter(function (z) { const p = pieces.filter(function (q) { return q.id === z.for; })[0]; return p && (!z.min || S.year >= z.min); });
-  const placed = {}; let sel = null, drag = null, count = 0;
+  const placed = {}; let sel = null, drag = null, count = 0, shown = null;   /* shown: the piece Buddy's demonstration is moving */
   (t.base || []).forEach(function (d) { const b = mkItem(d, { free: true, cls: 'base' }); E.items.appendChild(b); });
   const pNode = {}, zNode = [];
   const kind = function (p) { return p.kind || p.id; };
@@ -485,7 +485,9 @@ ACT.drag = function (t) {
     },
     cancel: function () { if (drag) { sendHome(drag.n); drag = null; setMouse('none'); } },
     async demo() {
-      const pn = pNode[pieces[0].id], zn = freeZoneFor(pn); if (!pn || !zn) return;
+      const next = pieces.filter(function (p) { return !placed[p.id]; })[0]; if (!next) return;   /* a piece still waiting, never one already placed */
+      const pn = pNode[next.id], zn = freeZoneFor(pn); if (!pn || !zn) return;
+      shown = pn;
       const hx = pn._home.x, hy = pn._home.y, spot = t.drop || 'spot';
       pn.classList.remove('back'); curShow(hx + 16, hy + 12); if (!(await wait(300))) return;
       if (!(await step('First, move the pointer onto the piece.', function () { return curMove(hx, hy, 1500); }))) return;
@@ -493,14 +495,14 @@ ACT.drag = function (t) {
       if (!(await step('Keep holding, and drag it to the ' + spot + '.', function () { return tween(2300, function (e) { const x = hx + (zn._x - hx) * e, y = hy + (zn._y - hy) * e; curSet(x, y); place(pn, x, y); }); }))) return;
       await step('Now release the button. Well done!', function () { E.cursor.classList.remove('down'); setMouse('none'); sfx('clink'); return wait(500); });
     },
-    resetDemo: function () { const pn = pNode[pieces[0].id]; if (pn && !pn._placed) { pn.classList.remove('demo', 'held'); pn.style.zIndex = 10 + (pn._p.z || 0); sendHome(pn); } curHide(); },
+    resetDemo: function () { const pn = shown; shown = null; if (pn && !pn._placed) { pn.classList.remove('demo', 'held'); pn.style.zIndex = 10 + (pn._p.z || 0); sendHome(pn); } curHide(); },
     destroy: function () { }
   };
 };
 
 /* ---- CONNECT: drag (or click, then click) a line from a picture to its partner ---- */
 ACT.connect = function (t) {
-  const L = t.left, R = t.right, H = stageH(), done = {}; let line = null, from = null, sel = null;
+  const L = t.left, R = t.right, H = stageH(), done = {}; let line = null, from = null, sel = null, demoLine = null;
   const nodes = { L: {}, R: {} };
   const ys = function (n) { const top = 12, bot = H - 9; return function (i) { return n === 1 ? (top + bot) / 2 : top + i * (bot - top) / (n - 1); }; };
   const yl = ys(L.length), yr = ys(R.length), s = L.length > 3 ? 11 : 13;
@@ -565,15 +567,16 @@ ACT.connect = function (t) {
     },
     cancel: function () { if (from) { if (line && line.parentNode) E.svg.removeChild(line); line = null; from = null; setMouse('none'); } },
     async demo() {
-      const id = Object.keys(nodes.L)[0], a = nodes.L[id], b = nodes.R[t.pairs[id]];
+      const id = Object.keys(nodes.L).filter(function (i) { return !done[i]; })[0]; if (!id) return;   /* a pair still to join */
+      const a = nodes.L[id], b = nodes.R[t.pairs[id]];
       curShow(a._x - 14, a._y + 12); if (!(await wait(300))) return;
       if (!(await step('Move the pointer onto the ' + (a._name || 'picture') + '.', function () { return curMove(a._x, a._y, 1400); }))) return;
-      const l = mkLine(a, 0);
+      const l = demoLine = mkLine(a, made);
       if (!(await step('Press and hold the left button.', function () { E.cursor.classList.add('down'); setMouse('hold'); sfx('pickup'); return wait(500); }))) return;
       if (!(await step('Keep holding, and drag a line to its partner, the ' + (b._name || 'match') + '.', function () { return tween(2100, function (e) { const x = a._x + (b._x - a._x) * e, y = a._y + (b._y - a._y) * e; curSet(x, y); l.setAttribute('x2', x); l.setAttribute('y2', y); }); }))) return;
       await step('Release the button. They are joined!', function () { E.cursor.classList.remove('down'); setMouse('none'); sfx('clink'); return wait(600); });
     },
-    resetDemo: function () { E.svg.innerHTML = ''; }
+    resetDemo: function () { if (demoLine && demoLine.parentNode) demoLine.parentNode.removeChild(demoLine); demoLine = null; }   /* only Buddy's line: the child's stay */
   };
 };
 
