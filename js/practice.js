@@ -87,11 +87,23 @@ function showResult(host, res, meta, acts) {
   h.focus({ preventScroll: false });
 }
 
-/* ---------- the typing area (used by the Speed Test and the Drills): the Typing Racer text line, with a yellow block on the next key ---------- */
+/* a soft keyboard click, made in the browser like the site's other sounds (nothing is loaded). It can never get in the way of typing: any problem is ignored. */
+function keyClick() {
+  try {
+    const A = CC.audio; if (!A) return;
+    A.init(); if (!A.ctx) return;
+    A.noise({ dur: .028, type: 'bandpass', freq: 2800, q: .9, vol: .1 });       // as loud as the "tick" the typing games already play for a correct key
+    A.tone(190, { dur: .035, type: 'triangle', vol: .07 });
+  } catch (e) {}
+}
+
+/* ---------- the typing area (used by the Speed Test and the Drills): the Typing Racer text line, with a yellow block on the next key.
+   Two extras are switched on by the caller, and only the Speed Test does: o.liveWords (a live count of the words done) and o.keySound (a click on each key press) ---------- */
 function makeArea(o) {
   const S = new Core.Session(o.words); if (o.mode === 'time') S.endOnLast = false;
   const wrap = el('div', 'pr-area');
-  const live = el('div', 'pr-live'); const tLeft = el('span', 'pr-stat timer'), tWpm = el('span', 'pr-stat'), tAcc = el('span', 'pr-stat'); live.appendChild(tLeft); live.appendChild(tWpm); live.appendChild(tAcc);
+  const live = el('div', 'pr-live' + (o.liveWords ? ' hasw' : '')); const tLeft = el('span', 'pr-stat timer'), tWpm = el('span', 'pr-stat'), tAcc = el('span', 'pr-stat'), tWords = o.liveWords ? el('span', 'pr-stat words') : null;
+  live.appendChild(tLeft); if (tWords) live.appendChild(tWords); live.appendChild(tWpm); live.appendChild(tAcc);
   const under = el('div', 'pr-starthint'), hint = el('span', null, o.hint || 'Start typing to begin');
   const redo = el('button', 'btn pr-redo', '\u21ba Restart', { type: 'button', title: 'Start again (or press Esc)' });   // a tablet keyboard may have no Esc key
   redo.addEventListener('mousedown', function (e) { e.preventDefault(); }); redo.addEventListener('click', function () { redo.blur(); if (o.onRestart) o.onRestart(); });
@@ -125,6 +137,7 @@ function makeArea(o) {
   function hud() {
     const now = performance.now(), s = S.stats(now);
     if (o.mode === 'time') { const left = Math.max(0, Math.ceil(o.time - (S.t0 == null ? 0 : s.elapsed))); tLeft.textContent = '⏱ ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2); } else tLeft.textContent = Math.min(S.wi, S.words.length) + ' / ' + S.words.length + ' words';
+    if (tWords) { const words = '📝 ' + S.wi + (S.wi === 1 ? ' word' : ' words'); if (tWords.textContent !== words) tWords.textContent = words; }   // a word is done when Space moves you on from it
     tWpm.textContent = S.t0 != null && s.elapsed >= 3 ? '⚡ ' + fmt(s.net) + ' wpm' : ''; tWpm.hidden = !tWpm.textContent;
     tAcc.textContent = S.keys ? '🎯 ' + pct(s.acc) : ''; tAcc.hidden = !tAcc.textContent;
   }
@@ -144,12 +157,13 @@ function makeArea(o) {
     if (e.key === 'Escape') { e.preventDefault(); o.onRestart && o.onRestart(); return; }
     if (e.key === 'Tab' || e.key === 'Enter') { if (e.key === 'Enter') e.preventDefault(); return; }
     const altGr = e.altKey && e.getModifierState && e.getModifierState('AltGraph');
-    if (e.key === 'Backspace') { e.preventDefault(); const p = S.wi; S.back(e.ctrlKey || e.altKey); paint(p); paint(S.wi); place(); hud(); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); const p = S.wi; S.back(e.ctrlKey || e.altKey); paint(p); paint(S.wi); place(); hud(); if (o.keySound) keyClick(); return; }
     if ((e.ctrlKey || e.metaKey || e.altKey) && !altGr) return;
     if (e.key.length !== 1) return;
     e.preventDefault();
     if (S.t0 == null) { hint.hidden = true; }
     const p = S.wi; if (!S.key(e.key, performance.now())) return;
+    if (o.keySound) keyClick();                       // only for a key the test accepted (a Space before any letter is ignored, so it stays quiet)
     paint(p); paint(S.wi); if (S.wi + 1 < els.length) paint(S.wi + 1); topUp(); place(); hud();
     if (S.done) end();
   });
@@ -206,7 +220,7 @@ function renderTest(host) {
   function start() {
     if (st.area) st.area.destroy(); st.area = null; stage.innerHTML = '';
     const lv = st.level, area = makeArea({
-      words: Core.words(120, lv), mode: 'time', time: st.minutes * 60, more: function (n) { return Core.words(n, lv); }, onRestart: start,
+      words: Core.words(120, lv), mode: 'time', time: st.minutes * 60, more: function (n) { return Core.words(n, lv); }, onRestart: start, liveWords: true, keySound: true,
       onDone: function (res) {
         st.weak = res.weak.map(function (x) { return x.key; });
         showResult(stage, res, { title: runTitle('Speed Test') }, { again: start, weak: function () { setTab('drills', 'weak'); } });
