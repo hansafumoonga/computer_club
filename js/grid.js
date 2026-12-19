@@ -594,7 +594,7 @@ const LEVELS = [
 ];
 LEVELS.forEach(function (lv) { lv.teach = TEACH[lv.id]; lv.build = function (body, api, year) { build(body, api, year, lv); }; });
 
-CC.modes.grid = L.game({
+CC.modes.grid = L.game({ ahead: true,
   id: 'grid', icon: '🔢', title: 'Number Grid', color: '#3fa84f', cert: { hero: 'Spreadsheet Star', art: 'grid', hue: 140 },
   sub: 'A real spreadsheet: fill in tables, let formulas do the sums, and draw charts.',
   stage: function () { return document.getElementById('stage-grid'); }, root: function () { return document.getElementById('grid-root'); },

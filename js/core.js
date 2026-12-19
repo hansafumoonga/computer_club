@@ -463,6 +463,17 @@ CC.keycapsSvg = function (text, cx, top, ks) {
   });
   return g;
 };
+/* the cursor as "this many letters from the start of the box", so it can be put back after the browser rebuilds the lines
+   (making a list moves the cursor to the start of the line in Chrome). Used by the word processors. */
+CC.textCaret = {
+  keep: function (box, s) { const r = document.createRange(); r.selectNodeContents(box); r.setEnd(s.anchorNode, s.anchorOffset); return { pos: r.toString().length, n: s.anchorNode, o: s.anchorOffset }; },
+  back: function (box, k) {
+    const s = window.getSelection(); if (s.rangeCount && s.anchorNode === k.n && s.anchorOffset === k.o) return;
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n, left = k.pos, last = null;
+    while ((n = w.nextNode())) { last = n; if (left <= n.length) break; left -= n.length; }
+    if (!last) return; const r = document.createRange(); r.setStart(n || last, n ? left : last.length); r.collapse(true); s.removeAllRanges(); s.addRange(r);
+  }
+};
 CC.overlap = function (a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; };
 /* box shrunk by pad on every side - used for forgiving hitboxes */
 CC.shrink = function (x, y, w, h, pad) { return { x: x + pad, y: y + pad, w: Math.max(2, w - pad * 2), h: Math.max(2, h - pad * 2) }; };

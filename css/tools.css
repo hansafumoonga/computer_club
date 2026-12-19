@@ -38,6 +38,9 @@
 .wp-tab.on{background:#fff;border-color:#c7caef;font-weight:bold;margin-bottom:-1px;padding-bottom:calc(.4em + 1px)}
 .wp-tab.ctx{color:#b04a00}.wp-tab.ctx::before{content:"● ";font-size:.7em}
 .wp-tab[hidden]{display:none}
+.wp-fold{margin:0 0 4px auto;align-self:center;width:30px;height:26px;padding:0;font:inherit;font-size:.72rem;line-height:1;border:1px solid #c7caef;border-radius:6px;background:#fff;color:#2b2f5f;cursor:pointer}
+.wp-fold:hover{background:#e3e7f6}
+.wp-panels[hidden]{display:none}
 .wp-panels{flex:none;background:#fff;border-bottom:1px solid #c7caef;min-height:68px}
 .wp-panel{display:flex;flex-wrap:wrap;align-items:stretch;padding:4px 6px 2px}
 .wp-panel[hidden]{display:none}

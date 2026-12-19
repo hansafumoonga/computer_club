@@ -170,7 +170,10 @@ function build(body, api, year, lv) {
     placeCaret(); const sl = selIn(); let at = sl ? sl.anchorNode : null; while (at && at.parentNode !== page) at = at.parentNode;       // the table goes after the line (or table) that holds the cursor
     const t = document.createElement('table'), tb = document.createElement('tbody'), tail = document.createElement('div'); t.setAttribute('data-bd', 'grid'); t.appendChild(tb); tail.appendChild(document.createElement('br'));
     for (let r = 0; r < rows; r++) { const tr = document.createElement('tr'); for (let c = 0; c < cols; c++) { const td = document.createElement('td'); td.appendChild(document.createElement('br')); tr.appendChild(td); } tb.appendChild(tr); }
-    if (at) { page.insertBefore(t, at.nextSibling); page.insertBefore(tail, t.nextSibling); } else { page.appendChild(t); page.appendChild(tail); }
+    const empty = at && at.nodeType === 1 && /^(DIV|P|H[1-6])$/.test(at.nodeName) && !at.textContent.trim() && !at.querySelector('img,table');
+    if (empty) page.insertBefore(t, at);                                  // on an empty line, the table takes the line's place (the empty line stays below it)
+    else if (at) { if (at.nodeName === 'TABLE') { const gap = document.createElement('div'); gap.appendChild(document.createElement('br')); page.insertBefore(gap, at.nextSibling); at = gap; } page.insertBefore(t, at.nextSibling); page.insertBefore(tail, t.nextSibling); }   // never right against another table
+    else { page.appendChild(t); page.appendChild(tail); }
     caretIn(t.querySelector('td')); changed(); api.check({ t: 'table' });
   }
   const cellNow = function () { const sl = selIn(); if (!sl) return null; const n = sl.anchorNode, e = n.nodeType === 1 ? n : n.parentElement; return e ? e.closest('td') : null; };
@@ -263,7 +266,7 @@ function build(body, api, year, lv) {
       else if (cmd === 'bigger' || cmd === 'smaller') { if (needSel()) { const i = SIZES.indexOf(nearest(nowPt())); setSize(SIZES[Math.max(0, Math.min(SIZES.length - 1, i + (cmd === 'bigger' ? 1 : -1)))]); } }
       else if (cmd === 'bold' || cmd === 'italic' || cmd === 'underline') { if (needSel()) document.execCommand(cmd, false, null); }
       else if (cmd === 'copy' || cmd === 'cut') { if (needSel() && !document.execCommand(cmd, false, null)) { grab(); if (cmd === 'cut') document.execCommand('delete', false, null); changed(); api.check({ t: cmd }); return; } }   /* a browser that blocks the clipboard still copies inside this page */
-      else document.execCommand(cmd, false, null);
+      else { const sl = selIn(), k = sl && sl.isCollapsed && sl.anchorNode.nodeType === 3 ? CC.textCaret.keep(page, sl) : null; document.execCommand(cmd, false, null); if (k) CC.textCaret.back(page, k); }   // (a new list item must not send the cursor to the start of the line)
     } catch (e) { }
     changed(); stateNow(); if (cmd === 'undo' || cmd === 'redo') api.check({ t: cmd });
   }
@@ -491,7 +494,7 @@ LEVELS.forEach(function (lv) { lv.teach = TEACH[lv.id]; if (NEEDS_BY.indexOf(lv.
 CC.letterKit = { build: build, slide: slide, pageArt: pageArt, keysArt: keysArt, cards: cards, bad: bad, NEEDS: NEEDS };
 const young = function (y) { return CC.letterYoung && CC.letterYoung[y]; };
 
-CC.modes.letter = L.game({
+CC.modes.letter = L.game({ ahead: true,
   id: 'letter', icon: '📝', title: 'Type a Letter', color: '#ff7a45', cert: { hero: 'Word Wizard', art: 'letter', hue: 18 },
   sub: function (y) { return young(y) ? young(y).sub : 'A real word processor: type, fix mistakes, and make your page look great.'; },
   speak: function (y) { return y <= 2; }, voiceButton: function (y) { return y === 3; },

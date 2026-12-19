@@ -110,7 +110,7 @@ const isGreeting = function (l) { return GREET.test(l) && !l.split(' ').some(sho
 function coachGreeting(a) {
   const l = typedLine(a); if (!l || isGreeting(l) || /^\d/.test(l)) return '';             // (a date line is left alone)
   if (/^dear[^\s,]/i.test(l)) return 'Put a space after Dear.';
-  if (!/^dear/i.test(l)) return /^d(e(a)?)?$/i.test(l) ? '' : 'Start your greeting with the word Dear.';
+  if (!/^dear/i.test(l)) return /^d(e(a)?)?$/i.test(l) || /[.?!]$/.test(l) || wordCount(l) >= 4 ? '' : 'Start your greeting with the word Dear.';   // (a sentence typed for a later step is not a greeting)
   if (l.split(' ').some(shouting)) return CAPS_LOCK;
   if (l.charAt(0) !== 'D') return 'Start the word Dear with a capital D.';
   if (/^Dear [^,]+,\s*\S/.test(l)) return 'Press ENTER after the comma, so your message starts on a new line.';
@@ -142,7 +142,7 @@ const message = function (a) { return lines(a).filter(function (l) { return !isG
 function coachSentence(a) {
   const l = typedLine(a); if (!l) return '';
   if (/^Dear [^,]+,\s*\S/.test(l)) return 'Press ENTER after the comma, so your message starts on a new line.';
-  if (isGreeting(l) || SIGN.test(l)) return '';
+  if (isGreeting(l) || SIGN.test(l) || SIGNED.test(l) || DATE.test(l)) return '';   // (the closing or the date may be typed before the message)
   if (shouting(l)) return CAPS_LOCK;
   if (smallI(l)) return 'The word I is always a capital letter.';
   const rest = l.replace(SENTENCE, '').trim();

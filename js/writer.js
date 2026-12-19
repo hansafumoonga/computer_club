@@ -69,10 +69,13 @@ function mount(host) {
 
   /* ---------- commands ---------- */
   function exec(name, val) {
-    restore(); begin(true);
+    restore(); begin(true); const was = caretKeep();
     try { document.execCommand('styleWithCSS', false, true); document.execCommand(name, false, val == null ? null : val); } catch (e) { }
-    tidy(); remember(); endChange(); refresh();
+    tidy(); caretBack(was); remember(); endChange(); refresh();
   }
+  /* the browser puts the cursor at the start of the line when a line becomes a list item: it goes back to where it was */
+  function caretKeep() { const s = sel(); return s && s.isCollapsed && s.anchorNode.nodeType === 3 ? CC.textCaret.keep(page, s) : null; }
+  function caretBack(k) { if (k) CC.textCaret.back(page, k); }
   function tidy() {                                             // the browser sometimes writes the old <font> tag: it becomes a plain span
     const fonts = page.querySelectorAll('font'), keep = fonts.length ? selState() : null;
     fonts.forEach(function (f) {
@@ -154,7 +157,12 @@ function mount(host) {
     restore(); ensureCaret(); begin(true);
     let at = null; const s0 = sel(); if (s0) { at = s0.anchorNode; while (at && at.parentNode !== page) at = at.parentNode; }      // the line (or table) that holds the cursor: the new table goes after it
     const holder = document.createElement('div'); holder.innerHTML = tableHTML(rows, cols); const tbl = holder.firstChild, after = holder.lastChild;
-    if (at && at !== page && at.parentNode) { at.parentNode.insertBefore(tbl, at.nextSibling); tbl.parentNode.insertBefore(after, tbl.nextSibling); } else { page.appendChild(tbl); page.appendChild(after); }
+    const empty = at && at.nodeType === 1 && /^(DIV|P|H[1-6])$/.test(at.nodeName) && !at.textContent.trim() && !at.querySelector('img,table,hr');
+    if (empty) at.parentNode.insertBefore(tbl, at);                     // on an empty line, the table takes the line's place (the empty line stays below it)
+    else if (at && at !== page && at.parentNode) {
+      if (at.nodeName === 'TABLE') { const gap = document.createElement('div'); gap.innerHTML = '<br>'; at.parentNode.insertBefore(gap, at.nextSibling); at = gap; }   // never right against another table: they would look like one
+      at.parentNode.insertBefore(tbl, at.nextSibling); tbl.parentNode.insertBefore(after, tbl.nextSibling);
+    } else { page.appendChild(tbl); page.appendChild(after); }
     putCaret(tbl.querySelector('td')); endChange(); say(rows + ' × ' + cols + ' table added. Press Tab to move to the next cell.');
   }
   function putCaret(node, atEnd) { const r = document.createRange(); r.selectNodeContents(node); r.collapse(!atEnd); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); remember(); page.focus(); }
@@ -198,7 +206,7 @@ function mount(host) {
   function ensureTail() { if (!page.lastElementChild || /^(TABLE|HR)$/.test(page.lastElementChild.nodeName)) { const d = document.createElement('div'); d.innerHTML = '<br>'; page.appendChild(d); } if (!page.firstElementChild) page.innerHTML = '<div><br></div>'; putCaret(page.lastElementChild); }
   function nextCell(back) {
     const c = cellNow(); if (!c) return false; const cells = Array.prototype.filter.call(c.closest('table').querySelectorAll('td,th'), function (x) { return !x.parentElement.classList.contains('wp-gaprow'); }), i = cells.indexOf(c);
-    if (!back && i === cells.length - 1) { tableOp('rowBelow'); return true; }
+    if (!back && i === cells.length - 1) { tableOp('rowBelow'); const nc = cellNow(); if (nc && nc.parentElement.cells[0]) putCaret(nc.parentElement.cells[0]); return true; }   // like Word: the first cell of the new row
     const n = cells[i + (back ? -1 : 1)]; if (n) putCaret(n); return true;
   }
 
@@ -287,12 +295,22 @@ function mount(host) {
   }
   function panel(id, name, contextual) {
     const t = el('button', 'wp-tab' + (contextual ? ' ctx' : ''), name); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.tab = id; tabs.appendChild(t); const p = el('div', 'wp-panel'); p.dataset.tab = id; p.setAttribute('role', 'tabpanel'); panels.appendChild(p);
-    t.addEventListener('click', function () { showTab(id); }); return { t: t, p: p };
+    t.addEventListener('click', function () { showTab(id); if (folded) setFold(false); }); return { t: t, p: p };   // a tab opens a hidden ribbon again
   }
   function showTab(id) { tab = id; tabs.querySelectorAll('.wp-tab').forEach(function (t) { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); }); panels.querySelectorAll('.wp-panel').forEach(function (p) { p.hidden = p.dataset.tab !== id; }); closePop(); }
   const mark = function (c) { return function () { exec(c); }; };
 
   const home = panel('home', 'Home'), ins = panel('insert', 'Insert'), lay = panel('layout', 'Layout'), tt = panel('table', 'Table tools', true), pt = panel('picture', 'Picture tools', true);
+  /* the ribbon can be hidden to give the page more room, as in Word: the ▲ button (or CTRL + F1) hides it, ▼ or any tab shows it again */
+  let folded = false; const fold = el('button', 'wp-fold'); fold.type = 'button'; tabs.appendChild(fold);
+  function setFold(on) {
+    folded = !!on; panels.hidden = folded; closePop(); fold.textContent = folded ? '▼' : '▲';
+    fold.title = folded ? 'Show the ribbon (Ctrl+F1)' : 'Hide the ribbon (Ctrl+F1)'; fold.setAttribute('aria-label', fold.title); fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    CC.keep.save('wp_ribbon', folded); if (typeof paginate === 'function') setTimeout(function () { if (root.isConnected && !host.hidden) paginate(); }, 0);
+  }
+  fold.addEventListener('mousedown', function (e) { e.preventDefault(); });      // the cursor stays in the document
+  fold.addEventListener('click', function () { setFold(!folded); });
+  setFold(CC.keep.load('wp_ribbon') === true);
   let g = group('Edit'); home.p.appendChild(g);
   btn(g, 'undo', '↶', 'Undo (Ctrl+Z)', doUndo); btn(g, 'redo', '↷', 'Redo (Ctrl+Y)', doRedo); btn(g, 'clear', '⌫ Clear', 'Clear formatting: take off all styles from the selected text', clearFormat); btn(g, 'find', '🔍 Find', 'Find and replace (Ctrl+H)', function () { findDialog(true); });
   g = group('Font'); home.p.appendChild(g);
@@ -665,7 +683,7 @@ function mount(host) {
   });
   page.addEventListener('copy', function () { remember(); if (page.querySelector('tr.wp-gaprow')) { stripGapRows(); setTimeout(paginate, 0); } }); page.addEventListener('cut', function () { begin(true); setTimeout(endChange, 0); });
   root.addEventListener('mousedown', function (e) { if (e.target.closest('.wp-b') && !e.target.closest('.wp-dlg') ) e.preventDefault(); if (openPop && !e.target.closest('.wp-pop') && !e.target.closest('.wp-b')) closePop(); });
-  root.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); e.stopPropagation(); });
+  root.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); if (e.key === 'F1' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); setFold(!folded); } e.stopPropagation(); });
   document.addEventListener('selectionchange', onSelection);
   function onSelection() { if (host.hidden || !root.isConnected) return; if (sel()) { remember(); refreshSoon(); } }
   nameIn.addEventListener('input', function () { S.name = nameIn.value; scheduleSave(); }); nameIn.addEventListener('blur', function () { nameIn.value = DF.safeName(nameIn.value, 'My document'); S.name = nameIn.value; });

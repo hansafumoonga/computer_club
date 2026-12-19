@@ -150,9 +150,26 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
   cfg.root.innerHTML = ''; cfg.root.appendChild(p);
   const q = function (s) { return p.querySelector(s); }, msg = q('.lb-msg'), help = q('.lb-help');
   q('.lb-lv').textContent = 'Level ' + cfg.n + ' · ' + cfg.lv.title;
-  const st = { i: 0, miss: 0, tips: 0, locked: false, dead: false, peek: false, work: false, sure: false, idle: 0, flash: 0, timer: 0 };
+  const st = { i: 0, max: 0, miss: 0, tips: 0, locked: false, dead: false, peek: false, work: false, sure: false, idle: 0, flash: 0, timer: 0, ahead: {}, back: -1 };
   const cur = function () { return steps[st.i]; };
-  function dots() { q('.lb-dots').innerHTML = steps.map(function (x, k) { return '<i class="' + (k < st.i ? 'd' : k === st.i ? 'c' : '') + '"></i>'; }).join(''); }
+  /* the steps as numbered buttons: a step already reached can be opened again (to redo it), and from there the child can jump back
+     to the furthest step reached. A later step that is already done shows a tick. */
+  function dots() {
+    const box = q('.lb-dots'); box.textContent = '';
+    steps.forEach(function (x, k) {
+      const b = L.el('button', 'btn lb-dot' + (k === st.i ? ' c' : k < st.i || (k <= st.max && st.done[k]) ? ' d' : st.ahead[k] ? ' a' : ''), String(k + 1)); b.type = 'button';
+      const can = k !== st.i && k <= st.max; b.disabled = !can; b.dataset.k = k;
+      b.title = k === st.i ? 'Step ' + (k + 1) + ': you are here' : can ? 'Go to step ' + (k + 1) : 'Step ' + (k + 1);
+      b.setAttribute('aria-label', b.title); box.appendChild(b);
+    });
+  }
+  /* go to a step that was already reached: a step opened again waits for the child to do it again (it is not passed straight away) */
+  function goTo(k) {
+    if (st.dead || st.peek || CC.ui.active || k === st.i || k > st.max || k < 0) return;
+    clearTimeout(st.timer); clearTimeout(st.flash); if (st.cancelWait) { st.cancelWait(); st.cancelWait = null; }
+    st.back = k; begin(k);
+    if (k < st.max) api.hint('Do step ' + (k + 1) + ' again. Then the lesson carries on to step ' + (st.max + 1) + ', where you were.');
+  }
   /* on a tablet with a keyboard and no mouse: how to do this step with the keys */
   const keysOnly = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
   function keyTip(s) { const kt = msg.querySelector('.kt'), t = keysOnly && s ? L.keyTip(cfg.keys, s) : ''; kt.textContent = t; kt.hidden = !t; }
@@ -166,7 +183,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     help.hidden = false; if (cfg.speak) L.say(lines.join(' ')); if (api.onTip) api.onTip(s, !!auto);
   }
   function begin(i) {
-    st.i = i; st.miss = 0; st.locked = false; help.hidden = true; dots(); show(); arm();
+    st.i = i; st.max = Math.max(st.max, i); st.miss = 0; st.locked = false; help.hidden = true; dots(); show(); arm();
     const s = cur(); if (s && s.start) s.start(api);
     if (cfg.speak && s) L.say(s.voice || s.say);
     if (api.onStep) api.onStep(s, i);
@@ -175,7 +192,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     const s = cur(); st.locked = true; clearTimeout(st.idle); clearTimeout(st.flash); help.hidden = true; L.sfx('good');
     msg.classList.remove('bad', 'hint'); msg.classList.add('good'); msg.querySelector('.say').textContent = '✔ ' + (s.win || 'Well done!'); msg.querySelector('.sub').textContent = ''; keyTip(null);
     if (cfg.speak) L.say(s.win || 'Well done!');
-    const d = q('.lb-dots').children[st.i]; if (d) d.className = 'd';
+    st.done[st.i] = true; st.back = -1; const d = q('.lb-dots').children[st.i]; if (d) d.className = 'btn lb-dot d';
     const last = st.i >= steps.length - 1;
     const go = function () {
       if (st.dead) return;
@@ -186,12 +203,31 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     /* with the voice on, the next step waits until the sentence has been said: nothing is cut off */
     if (cfg.speak && L.voiceOn && window.speechSynthesis) st.cancelWait = L.afterSpeech(go, Math.min(s.wait || 1300, 2200), 14000); else st.timer = setTimeout(go, s.wait || 1300);
   }
-  st.missAll = 0;
+  st.missAll = 0; st.done = {};
+  /* work done in the wrong order: a later step that is already finished is ticked and the child is told what to do first.
+     Only steps that look at the work itself are tested here (one that waits for an action, such as Save, is asked with no action). */
+  function ahead() {
+    for (let k = st.i + 1; k < steps.length; k++) {
+      const s = steps[k]; if (st.ahead[k] || s.start) continue;
+      let y = false; try { y = !!(s.ok && s.ok({ t: 'ahead' }, api)); } catch (e) { y = false; }
+      if (!y) continue;
+      st.ahead[k] = true; dots();
+      const t = 'You have done step ' + (k + 1) + ' already. Well done! Now do step ' + (st.i + 1) + ' first.';
+      api.hint(t); if (cfg.speak) L.say(t);
+      return;
+    }
+  }
   const api = {
     body: q('.lb-body'), st: st,
     step: cur,
     /* call after anything changes: the step is finished when its ok() says so */
-    check: function (ev) { if (st.dead || st.locked || st.peek) return false; const s = cur(); arm(); let ok = false; try { ok = !!(s && s.ok && s.ok(ev || {}, api)); } catch (e) { ok = false; } if (ok) good(); return ok; },
+    check: function (ev) {
+      if (st.dead || st.locked || st.peek) return false; ev = ev || {};
+      if (ev.t === 'step' && st.back === st.i) return false;          /* a step opened again from its number waits to be done again */
+      const s = cur(); arm(); let ok = false; try { ok = !!(s && s.ok && s.ok(ev, api)); } catch (e) { ok = false; }
+      if (ok) good(); else if (cfg.ahead && ev.t !== 'step') ahead();
+      return ok;
+    },
     /* a slip: a short message, and after two slips the steps appear */
     miss: function (text) {
       if (st.dead || st.locked || st.peek) return; st.miss++; st.missAll++; L.sfx('softMiss'); arm();
@@ -204,6 +240,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     /* a note that stands out: the gentle hint of the Year 2 and 3 letter lessons */
     hint: function (text) { if (st.locked) return; api.note(text); msg.classList.add('hint'); },
     tip: tip, touch: arm,
+    goTo: function (k) { goTo(k); },
     stop: function () { st.dead = true; clearTimeout(st.idle); clearTimeout(st.flash); clearTimeout(st.timer); if (st.cancelWait) st.cancelWait(); L.hush(); }
   };
   q('.lb-back').addEventListener('click', function (e) { e.currentTarget.blur(); api.stop(); cfg.onHome(); });
@@ -219,6 +256,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     }
     api.stop(); const again = L.play(cfg); if (cfg.onApi) cfg.onApi(again);
   });
+  q('.lb-dots').addEventListener('click', function (e) { const b = e.target.closest('.lb-dot'); if (!b || b.disabled) return; b.blur(); goTo(+b.dataset.k); });
   q('.lb-tipb').addEventListener('click', function (e) { e.currentTarget.blur(); if (help.hidden) tip(false); else help.hidden = true; });
   /* 📖 shows the lesson again and then comes back to the same task, with the work as it was */
   const bk = q('.lb-book'); if (bk) bk.addEventListener('click', function (e) {
@@ -280,7 +318,7 @@ L.game = function (g) {   // { id, icon, title, sub, color, stage(), root(), lev
     if (S.api) S.api.stop(); S.api = null;
     const teach = typeof lv.teach === 'function' ? lv.teach(S.year) : lv.teach, speak = g.speak ? g.speak(S.year) : false;
     if (teach && teach.length && !skip) { L.lesson({ root: g.root(), slides: teach, title: 'Level ' + n + ' · ' + lv.title, speak: speak, nudge: g.nudge ? g.nudge(S.year) : false, onHome: home, onDone: function () { start(lv, true); } }); return; }
-    S.api = L.play({ onApi: function (a) { S.api = a; }, root: g.root(), stage: g.stage(), lv: lv, n: n, keys: g.id, speak: g.speak ? g.speak(S.year) : false, voiceButton: g.voiceButton ? g.voiceButton(S.year) : false, build: function (body, api) { lv.build(body, api, S.year); }, onHome: home,
+    S.api = L.play({ onApi: function (a) { S.api = a; }, root: g.root(), stage: g.stage(), lv: lv, n: n, keys: g.id, ahead: !!g.ahead, speak: g.speak ? g.speak(S.year) : false, voiceButton: g.voiceButton ? g.voiceButton(S.year) : false, build: function (body, api) { lv.build(body, api, S.year); }, onHome: home,
       lesson: teach && teach.length ? { slides: teach, title: 'Level ' + n + ' · ' + lv.title, speak: speak, nudge: g.nudge ? g.nudge(S.year) : false } : null,
       onDone: function (stars) {
         S.prog.done[lv.id] = true; S.prog.stars[lv.id] = Math.max(S.prog.stars[lv.id] || 0, stars); L.save(g.id, S.year, S.prog);
