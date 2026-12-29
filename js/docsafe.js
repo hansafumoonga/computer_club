@@ -82,6 +82,7 @@ function styleOf(el, kind) {
   if (kind === 'cell') {
     const va = g('vertical-align').toLowerCase(); if (/^(top|middle|bottom)$/.test(va)) out.push('vertical-align:' + va);
     const w = lengthPx(g('width'), 12, 1600); if (w) out.push('width:' + w + 'px');
+    const h = lengthPx(g('height'), 12, 1600); if (h) out.push('height:' + h + 'px');      // a row made taller by dragging
   }
   return out.join(';');
 }

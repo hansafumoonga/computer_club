@@ -270,7 +270,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .year-card:active{transform:translateY(2px)}
 .year-card .yk{width:92px;height:92px;border-radius:24px;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:3.6rem;font-weight:900;color:#1a1b3f;text-shadow:0 2px 0 rgba(255,255,255,.3)}
 .year-card .yn{font-size:1.7rem;font-weight:900;letter-spacing:.02em;white-space:nowrap}
-.boot-wait{grid-column:1 / -1;text-align:center;color:var(--ink-dim);font-size:1.2rem;margin:24px 0}   /* until the year buttons are drawn */
+.boot-wait{grid-column:1 / -1;text-align:center;color:var(--ink-dim);font-size:1.2rem;margin:24px 0}
+/* the loader: five keycaps in the site's colours bounce in turn above the words (a computer set to less motion gets a gentle glow) */
+.cc-load{display:flex;flex-direction:column;align-items:center;gap:14px;margin:30px auto;font-weight:bold;font-size:1.15rem;text-align:center;color:var(--ink)}
+.cc-keys{display:flex;gap:8px}
+.cc-keys i{width:26px;height:30px;border-radius:7px;background:var(--k);border:2px solid rgba(26,27,63,.7);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.45);animation:ccHop 1.1s ease-in-out infinite}
+.cc-keys i:nth-child(1){--k:#ff5c72}.cc-keys i:nth-child(2){--k:#ff9f45;animation-delay:.12s}.cc-keys i:nth-child(3){--k:#ffd23f;animation-delay:.24s}.cc-keys i:nth-child(4){--k:#6bcb77;animation-delay:.36s}.cc-keys i:nth-child(5){--k:#22c6c6;animation-delay:.48s}
+@keyframes ccHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+@keyframes ccGlow{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes ccSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cc-keys i{animation:ccGlow 1.6s ease-in-out infinite}}
+.pr>.cc-load,.tl>.cc-load{margin-top:16vh}
+.tl-pane .cc-load{color:#2b2f5f;margin-top:12vh}   /* on the tools' light background */   /* until the year buttons are drawn */
 @media (max-width:700px){   /* two across makes three rows: a little smaller */
   .year-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .year-card{padding:16px 10px 14px}

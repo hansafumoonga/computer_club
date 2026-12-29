@@ -8,13 +8,13 @@ const TOOLS = [
   { id: 'sheet', label: '📊 Number Grid', files: ['css/sheet.css', 'js/docfile.js', 'js/sheetfmt.js', 'js/sheetparse.js', 'js/sheetcalc.js', 'js/sheetbook.js', 'js/xlsx.js', 'js/sheetdoc.js', 'js/sheetchart.js', 'js/sheet.js'], mount: 'sheetMount' }
 ];
 let built = false, current = 'writer'; const panes = {}, tabs = {}, inst = {}, loading = {};
-function message(pane, text) { pane.textContent = ''; const p = document.createElement('p'); p.className = 'tl-loading'; p.textContent = text; pane.appendChild(p); }
+function message(pane, text, busy) { pane.textContent = ''; if (busy) { pane.appendChild(CC.loader(text)); return; } const p = document.createElement('p'); p.className = 'tl-loading'; p.textContent = text; pane.appendChild(p); }
 function select(id) {
   current = id; Object.keys(tabs).forEach(function (k) { const on = k === id; tabs[k].classList.toggle('on', on); tabs[k].setAttribute('aria-selected', on ? 'true' : 'false'); panes[k].hidden = !on; });
   const t = TOOLS.filter(function (x) { return x.id === id; })[0], pane = panes[id];
   if (inst[id]) { inst[id].show(); return; }
   if (loading[id]) return;
-  message(pane, 'Loading ' + t.label.replace(/^\S+\s/, '') + '...');
+  message(pane, 'Loading ' + t.label.replace(/^\S+\s/, '') + '...', true);
   loading[id] = CC.loadFiles(t.files).then(function () {
     if (typeof CC.tools[t.mount] !== 'function') throw new Error(t.id + ' did not start');
     pane.textContent = ''; inst[id] = CC.tools[t.mount](pane); if (current === id) inst[id].show();

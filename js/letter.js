@@ -107,7 +107,7 @@ function build(body, api, year, lv) {
   function withFiles(then) {
     if (CC.clipart && CC.docfile && CC.docsafe && CC.docx) { then(); return; }
     if (!CC.loadFiles) { api.note('That could not be loaded. Please reload the page and try again.'); return; }
-    api.note('Getting ready...');
+    api.busy('Getting ready...');
     CC.loadFiles(NEEDS).then(function () { if (page.isConnected) { api.note(''); then(); } }, function (e) { console.error(e); api.note('That could not be loaded. Check the connection and try again.'); });
   }
   const selectNode = function (n) { const r = document.createRange(); r.selectNode(n); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };

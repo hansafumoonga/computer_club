@@ -343,7 +343,7 @@ function build(body, api, year, lv) {
   function withFiles(then) {
     if (CC.xlsx && CC.sheetbook && CC.docfile) { then(); return; }
     if (!CC.loadFiles) { api.note('That could not be loaded. Please reload the page and try again.'); return; }
-    api.note('Getting ready...');
+    api.busy('Getting ready...');
     CC.loadFiles(NEEDS).then(function () { if (body.isConnected) { api.note(''); then(); } }, function (e) { console.error(e); api.note('That could not be loaded. Check the connection and try again.'); });
   }
   function saveFile(name) {

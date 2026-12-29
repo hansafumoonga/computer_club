@@ -236,7 +236,8 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
       clearTimeout(st.flash); st.flash = setTimeout(function () { if (!st.locked && !st.dead) show(); }, 2400);
       if (st.miss >= 2) tip(true);
     },
-    note: function (text) { if (st.locked) return; msg.classList.remove('good', 'bad', 'hint'); L.mark(msg.querySelector('.sub'), text); },
+    note: function (text) { if (st.locked) return; msg.classList.remove('good', 'bad', 'hint', 'busy'); L.mark(msg.querySelector('.sub'), text); },
+    busy: function (text) { api.note(text); if (!st.locked) msg.classList.add('busy'); },        /* something is being fetched: a spinning ring beside the words */
     /* a note that stands out: the gentle hint of the Year 2 and 3 letter lessons */
     hint: function (text) { if (st.locked) return; api.note(text); msg.classList.add('hint'); },
     tip: tip, touch: arm,
@@ -303,8 +304,8 @@ L.game = function (g) {   // { id, icon, title, sub, color, stage(), root(), lev
   function start(lv, skip) {
     /* a level that uses the shared document files (real Word and Excel files, clip art) fetches them once, the first time it is opened */
     if (lv.needs && !lv.ready && CC.loadFiles) {
-      const root = g.root(), say = function (t) { root.textContent = ''; const box = L.el('div', 'lb-wait'), p = document.createElement('p'); p.className = 'lb-loading'; p.textContent = t; box.appendChild(p); root.appendChild(box); return box; };
-      if (S.api) S.api.stop(); S.api = null; S.loading = lv; say('Loading...');
+      const root = g.root(), say = function (t, busy) { root.textContent = ''; const box = L.el('div', 'lb-wait'), p = busy ? CC.loader(t) : document.createElement('p'); if (!busy) { p.className = 'lb-loading'; p.textContent = t; } box.appendChild(p); root.appendChild(box); return box; };
+      if (S.api) S.api.stop(); S.api = null; S.loading = lv; say('Loading...', true);
       CC.loadFiles(lv.needs).then(function () { lv.ready = true; if (S.loading === lv) { S.loading = null; start(lv, skip); } },
         function (e) {
           console.error(e); if (S.loading !== lv) return; S.loading = null;

@@ -650,6 +650,80 @@ function mount(host) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paginate(); });
   page.addEventListener('click', function (e) { if (e.target.nodeName === 'IMG') { selectPicture(e.target); } else if (selImg) selectPicture(null); remember(); refresh(); });
   page.addEventListener('keyup', function () { remember(); });
+  /* ---------- tables, resized with the mouse (as in Word): drag the line between two columns to share their width differently,
+     the right edge to make the table wider or narrower, the line under a row to make it taller, or the small square at the
+     bottom-right corner to make the whole table bigger or smaller. One drag is one step of undo. ---------- */
+  const grip = el('div', 'wp-tgrip'); grip.setAttribute('aria-hidden', 'true'); grip.hidden = true; sheet.appendChild(grip);
+  const NEAR = 5; let tdrag = null;
+  const zoomK = function () { return sheet.getBoundingClientRect().width / PAPER[S.paper].w || 1; };
+  const realRows = function (t) { return Array.prototype.filter.call(t.rows, function (r) { return !r.classList.contains('wp-gaprow'); }); };
+  const plainRow = function (r) { return Array.prototype.every.call(r.cells, function (c) { return (parseInt(c.getAttribute('colspan'), 10) || 1) === 1; }); };
+  /* what the pointer is on: a column line, the right edge, a row line or the corner of a table (null: none) */
+  function tableSpot(x, y) {
+    const tbls = tablesNow();
+    for (let n = 0; n < tbls.length; n++) {
+      const t = tbls[n], r = t.getBoundingClientRect();
+      if (x < r.left - NEAR || x > r.right + NEAR || y < r.top - NEAR || y > r.bottom + NEAR) continue;
+      if (Math.abs(x - r.right) <= 8 && Math.abs(y - r.bottom) <= 8) return { kind: 'corner', t: t };
+      const rows = realRows(t), cols = rows.filter(plainRow)[0];
+      if (cols && y >= r.top && y <= r.bottom) for (let i = 0; i < cols.cells.length; i++) { const cr = cols.cells[i].getBoundingClientRect(); if (Math.abs(x - cr.right) <= NEAR) return { kind: i === cols.cells.length - 1 ? 'edge' : 'col', t: t, i: i }; }
+      if (x >= r.left && x <= r.right) for (let i = 0; i < rows.length; i++) { const rr = rows[i].getBoundingClientRect(); if (Math.abs(y - rr.bottom) <= NEAR) return { kind: 'row', t: t, i: i }; }
+      return { kind: 'in', t: t };
+    }
+    return null;
+  }
+  /* the widths go on every cell (a joined cell gets the width of the columns it covers): the saved copy and Word read them there */
+  function setWidths(t, w) {
+    realRows(t).forEach(function (r) { let col = 0; Array.prototype.forEach.call(r.cells, function (c) { const span = parseInt(c.getAttribute('colspan'), 10) || 1; let sum = 0; for (let k = 0; k < span && col + k < w.length; k++) sum += w[col + k]; col += span; if (sum) c.style.width = Math.round(sum) + 'px'; }); });
+  }
+  function setHeight(row, h) { Array.prototype.forEach.call(row.cells, function (c) { c.style.height = Math.round(h) + 'px'; }); }
+  function showGrip(t) {
+    if (!t) { grip.hidden = true; return; }
+    const k = zoomK(), r = t.getBoundingClientRect(), s = sheet.getBoundingClientRect();
+    grip.style.left = ((r.right - s.left) / k - 4) + 'px'; grip.style.top = ((r.bottom - s.top) / k - 4) + 'px'; grip.hidden = false;
+  }
+  page.addEventListener('mousemove', function (e) {
+    if (tdrag || e.buttons) return;
+    const h = tableSpot(e.clientX, e.clientY), c = !h ? '' : h.kind === 'col' || h.kind === 'edge' ? 'col-resize' : h.kind === 'row' ? 'row-resize' : h.kind === 'corner' ? 'nwse-resize' : '';
+    if (page.style.cursor !== c) page.style.cursor = c;
+    showGrip(h ? h.t : null);
+  });
+  page.addEventListener('mouseleave', function () { if (!tdrag) { page.style.cursor = ''; grip.hidden = true; } });
+  page.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    const h = tableSpot(e.clientX, e.clientY); if (!h || h.kind === 'in') return;
+    e.preventDefault(); e.stopImmediatePropagation(); begin(true); stripGapRows();
+    const t = h.t, k = zoomK(), rows = realRows(t), cols = rows.filter(plainRow)[0];
+    t.classList.remove('wp-wide');
+    tdrag = { h: h, x: e.clientX, y: e.clientY, k: k, rows: rows, moved: false, max: textWidth(),
+      w: cols ? Array.prototype.map.call(cols.cells, function (c) { return c.getBoundingClientRect().width / k; }) : null,
+      hs: rows.map(function (r) { return r.getBoundingClientRect().height / k; }),
+      min: cols ? Math.max(24, parseFloat(getComputedStyle(cols.cells[0]).minWidth) || 0) : 24 };
+    if (!tdrag.w && h.kind !== 'row') { tdrag = null; undo.pop(); return; }     /* every row has joined cells: the columns cannot be dragged */
+    document.addEventListener('mousemove', dragMove); document.addEventListener('mouseup', dragEnd);
+  }, true);
+  function dragMove(e) {
+    const d = tdrag; if (!d) return; const dx = (e.clientX - d.x) / d.k, dy = (e.clientY - d.y) / d.k, h = d.h;
+    if (!d.moved && Math.abs(dx) < 2 && Math.abs(dy) < 2) return; d.moved = true;
+    const w = d.w ? d.w.slice() : null, total = w ? w.reduce(function (a, b) { return a + b; }, 0) : 0;
+    if (h.kind === 'col') {                                  /* the column grows into the ones on its right; when they are as narrow as they go, the table grows (up to the margin) */
+      if (dx >= 0) { let need = dx; for (let j = h.i + 1; j < w.length && need > 0; j++) { const give = Math.min(need, w[j] - d.min); if (give > 0) { w[j] -= give; need -= give; } } const grow = Math.min(need, Math.max(0, d.max - total)); w[h.i] += dx - need + grow; }
+      else { const take = Math.min(-dx, w[h.i] - d.min); w[h.i] -= take; w[h.i + 1] += take; }
+      setWidths(h.t, w);
+    }
+    else if (h.kind === 'edge') { const last = w.length - 1; w[last] = Math.max(d.min, Math.min(w[last] + (d.max - total), w[last] + dx)); setWidths(h.t, w); }
+    else if (h.kind === 'row') setHeight(d.rows[h.i], Math.max(20, Math.min(1000, d.hs[h.i] + dy)));
+    else {                                                     /* the corner: every column and every row grows or shrinks together */
+      const sx = Math.max(d.min * w.length / total, Math.min(d.max / total, (total + dx) / total)), H = d.hs.reduce(function (a, b) { return a + b; }, 0), sy = Math.max(0.2, Math.min(4, (H + dy) / H));
+      setWidths(h.t, w.map(function (x) { return x * sx; })); d.rows.forEach(function (r, i) { setHeight(r, Math.max(20, Math.min(1000, d.hs[i] * sy))); });
+    }
+    showGrip(h.t);
+  }
+  function dragEnd() {
+    const d = tdrag; tdrag = null; document.removeEventListener('mousemove', dragMove); document.removeEventListener('mouseup', dragEnd);
+    if (!d) return; if (!d.moved) { undo.pop(); return; }      /* a click on a line without moving changes nothing */
+    endChange(); refresh(); showGrip(d.h.t);
+  }
   page.addEventListener('mouseup', function () { burst = false; remember(); });
   let down = null;                                             // a click in a page's top or bottom margin keeps the cursor on that page (the browser alone can take it to the next one)
   page.addEventListener('mousedown', function (e) { down = e.button === 0 && e.detail === 1 && !e.shiftKey ? { x: e.clientX, y: e.clientY } : null; });

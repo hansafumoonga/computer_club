@@ -474,6 +474,11 @@ CC.textCaret = {
     if (!last) return; const r = document.createRange(); r.setStart(n || last, n ? left : last.length); r.collapse(true); s.removeAllRanges(); s.addRange(r);
   }
 };
+/* the animated loader (five keycaps that bounce in turn, then the words): shown while something is fetched */
+CC.loader = function (text) {
+  const d = document.createElement('div'), t = document.createElement('span'); d.className = 'cc-load'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span class="cc-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'; t.className = 'cc-ltext'; t.textContent = text; d.appendChild(t); return d;
+};
 CC.overlap = function (a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; };
 /* box shrunk by pad on every side - used for forgiving hitboxes */
 CC.shrink = function (x, y, w, h, pad) { return { x: x + pad, y: y + pad, w: Math.max(2, w - pad * 2), h: Math.max(2, h - pad * 2) }; };

@@ -180,7 +180,8 @@ function table(el, st, S, depth) {
   let x = '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce(function (a, b) { return a + b; }, 0) + '" w:type="dxa"/><w:tblBorders>' + ln('top', box) + ln('left', box) + ln('bottom', box) + ln('right', box) + ln('insideH', inner) + ln('insideV', inner) + '</w:tblBorders><w:tblLayout w:type="fixed"/>' + CELLPAD + '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>';
   x += '<w:tblGrid>' + widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
   grid.forEach(function (cells) {
-    x += '<w:tr>'; let col = 0;
+    const rowH = cells.reduce(function (m, c) { const h = parseInt(parseStyle(attr(c.el, 'style')).height, 10); return h > m ? h : m; }, 0);
+    x += '<w:tr>' + (rowH ? '<w:trPr><w:trHeight w:val="' + Math.round(rowH * TW) + '" w:hRule="atLeast"/></w:trPr>' : ''); let col = 0;
     cells.forEach(function (cell) {
       const td = cell.el, sx = parseStyle(attr(td, 'style')), span = Math.min(cell.span, ncol - col); let w = 0; for (let k = 0; k < span; k++) w += widths[col + k]; col += span;
       let tcPr = '<w:tcW w:w="' + w + '" w:type="dxa"/>' + (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '');
