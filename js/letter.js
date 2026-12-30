@@ -336,7 +336,7 @@ function build(body, api, year, lv) {
     const open = body.querySelector('.wl-prev'); if (open) { const b = open.querySelector('[data-a="' + (k === 's' ? 'save' : 'print') + '"]'); if (b) b.click(); return; }
     if (k === 's') saveDialog(); else printDialog();
   };
-  window.addEventListener('keydown', shortcuts, true);
+  window.addEventListener('keydown', shortcuts, true); api.onStop(function () { window.removeEventListener('keydown', shortcuts, true); });   // removed as soon as the lesson closes
   /* a spelling mistake: right-click it for the right spelling, as in a real word processor */
   let menu = null; const closeMenu = function () { if (menu) { menu.remove(); menu = null; } };
   page.addEventListener('contextmenu', function (e) {

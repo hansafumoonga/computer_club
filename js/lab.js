@@ -150,6 +150,7 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
   cfg.root.innerHTML = ''; cfg.root.appendChild(p);
   const q = function (s) { return p.querySelector(s); }, msg = q('.lb-msg'), help = q('.lb-help');
   q('.lb-lv').textContent = 'Level ' + cfg.n + ' · ' + cfg.lv.title;
+  const offs = [];
   const st = { i: 0, max: 0, miss: 0, tips: 0, locked: false, dead: false, peek: false, work: false, sure: false, idle: 0, flash: 0, timer: 0, ahead: {}, back: -1 };
   const cur = function () { return steps[st.i]; };
   /* the steps as numbered buttons: a step already reached can be opened again (to redo it), and from there the child can jump back
@@ -242,7 +243,8 @@ L.play = function (cfg) {   // { root, stage, lv: { id, title, steps }, n (level
     hint: function (text) { if (st.locked) return; api.note(text); msg.classList.add('hint'); },
     tip: tip, touch: arm,
     goTo: function (k) { goTo(k); },
-    stop: function () { st.dead = true; clearTimeout(st.idle); clearTimeout(st.flash); clearTimeout(st.timer); if (st.cancelWait) st.cancelWait(); L.hush(); }
+    onStop: function (fn) { offs.push(fn); },          /* something to undo when the lesson closes (a listener on the whole window, for example) */
+    stop: function () { st.dead = true; clearTimeout(st.idle); clearTimeout(st.flash); clearTimeout(st.timer); if (st.cancelWait) st.cancelWait(); L.hush(); offs.splice(0).forEach(function (f) { try { f(); } catch (e) { } }); }
   };
   q('.lb-back').addEventListener('click', function (e) { e.currentTarget.blur(); api.stop(); cfg.onHome(); });
   /* ↺ clears the page: once there is work to lose, it asks for a second click */

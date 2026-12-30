@@ -133,18 +133,19 @@ function cloudSprite(i) {
 
 /* background for a stage: graded sky, sun and light rays, drifting clouds, two mountain ranges, haze, parallax decoration */
 SP.world = function (c, W, Hh, gy, cam, ti, t) {
+  const lite = !!(CC.fx && CC.fx.low);     // a slow computer: the decoration that only adds sparkle is left out
   const th = SP.THEMES[ti % SP.THEMES.length];
   c.drawImage(cached('sky2' + ti, W, Hh, function (k) {
     const g = k.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, th.top); g.addColorStop(0.55, mixHex(th.top, th.bot, 0.62)); g.addColorStop(1, th.bot); k.fillStyle = g; k.fillRect(0, 0, W, Hh);
     const ox = th.orb ? th.orb[1] : W * 0.5, hg = k.createRadialGradient(ox, gy - 20, 10, ox, gy - 20, W * 0.7); hg.addColorStop(0, 'rgba(255,240,205,.55)'); hg.addColorStop(1, 'rgba(255,240,205,0)'); k.fillStyle = hg; k.fillRect(0, 0, W, gy + 10);   // horizon glow
   }), 0, 0);
-  if (ti % 15 === 3 || ti % 15 === 13) {      // gentle northern lights
+  if (!lite && (ti % 15 === 3 || ti % 15 === 13)) {      // gentle northern lights
     for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, 30 + i * 22); for (let x = 0; x <= W; x += 20) c.lineTo(x, 30 + i * 22 + Math.sin(x / 90 + t * 0.4 + i * 2) * 14); c.lineTo(W, 74 + i * 22); for (let x = W; x >= 0; x -= 20) c.lineTo(x, 74 + i * 22 + Math.sin(x / 70 + t * 0.3 + i) * 10); c.closePath(); c.fillStyle = ['rgba(120,255,200,.18)', 'rgba(170,140,255,.16)', 'rgba(120,200,255,.14)'][i]; c.fill(); }
   }
-  if (th.stars) { for (let i = 0; i < 60; i++) { c.globalAlpha = 0.35 + 0.4 * Math.sin(t * 0.9 + i * 1.7); c.fillStyle = i % 7 === 0 ? '#ffe9a8' : '#fff'; const sz = i % 5 === 0 ? 3 : 2; c.fillRect((i * 137 + 40) % W, (i * 71 + 20) % (gy * 0.62), sz, sz); } c.globalAlpha = 1; }
+  if (th.stars && !lite) { for (let i = 0; i < 60; i++) { c.globalAlpha = 0.35 + 0.4 * Math.sin(t * 0.9 + i * 1.7); c.fillStyle = i % 7 === 0 ? '#ffe9a8' : '#fff'; const sz = i % 5 === 0 ? 3 : 2; c.fillRect((i * 137 + 40) % W, (i * 71 + 20) % (gy * 0.62), sz, sz); } c.globalAlpha = 1; }
   if (th.orb) {                               // sun / moon with a halo and slowly turning rays
     const o = th.orb, rg = c.createRadialGradient(o[1], o[2], 4, o[1], o[2], o[3] * 3.2); rg.addColorStop(0, o[0]); rg.addColorStop(0.35, 'rgba(255,245,200,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = rg; c.beginPath(); c.arc(o[1], o[2], o[3] * 3.2, 0, TAU); c.fill();
-    c.save(); c.translate(o[1], o[2]); c.rotate(t * 0.04); c.globalAlpha = 0.055; c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.rotate(TAU / 9); c.beginPath(); c.moveTo(0, 0); c.lineTo(520, -22); c.lineTo(520, 22); c.closePath(); c.fill(); } c.restore(); c.globalAlpha = 1;
+    if (!lite) { c.save(); c.translate(o[1], o[2]); c.rotate(t * 0.04); c.globalAlpha = 0.055; c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { c.rotate(TAU / 9); c.beginPath(); c.moveTo(0, 0); c.lineTo(520, -22); c.lineTo(520, 22); c.closePath(); c.fill(); } c.restore(); c.globalAlpha = 1; }
     c.fillStyle = o[0]; c.beginPath(); c.arc(o[1], o[2], o[3] * 0.9, 0, TAU); c.fill();
   }
   if (th.cloud) { for (let i = 0; i < 5; i++) { const cx = (((i * 330 - cam * 0.07 - t * 5) % (W + 360)) + W + 360) % (W + 360) - 190, cy = 22 + (i % 3) * 46; c.globalAlpha = 0.85 - (i % 3) * 0.12; c.drawImage(cloudSprite(i % 3), cx, cy, 240 + (i % 2) * 40, 100); } c.globalAlpha = 1; }
@@ -154,7 +155,7 @@ SP.world = function (c, W, Hh, gy, cam, ti, t) {
   drawTile(c, ridgeTile(ti, 'b', 210, 62, midTop, midBot, mixHex(th.far, '#ffffff', 0.35), ti * 2.1 + 1.7), 0.22, cam, gy - 214);
   { const hz = c.createLinearGradient(0, gy - 170, 0, gy); hz.addColorStop(0, mixHex(th.bot, th.top, 0) + '00'); hz.addColorStop(1, 'rgba(255,255,255,0.2)'); c.fillStyle = hz; c.fillRect(0, gy - 170, W, 170); }
   // far decoration row (smaller, hazier)
-  { const sp2 = 170, f2 = Math.floor(cam * 0.3 / sp2) - 1; c.save(); c.globalAlpha = 0.45;
+  if (!lite) { const sp2 = 170, f2 = Math.floor(cam * 0.3 / sp2) - 1; c.save(); c.globalAlpha = 0.45;
     for (let i = f2; i < f2 + Math.ceil(W / sp2) + 3; i++) { const s2 = hash(i * 3 + ti * 17), k2 = th.dec[Math.floor(hash(i * 11 + ti) * th.dec.length)]; c.save(); c.translate(i * sp2 + s2 * 60 - cam * 0.3, gy - 4); c.scale(0.62, 0.62); deco(c, k2, 0, 0, s2, th, t); c.restore(); }
     c.restore(); }
   // decoration (with a soft contact shadow so everything sits on the ground)
@@ -169,14 +170,15 @@ SP.world = function (c, W, Hh, gy, cam, ti, t) {
     c.fillStyle = grad; c.beginPath(); c.moveTo(0, gy); const ptsN = []; for (let x = 0; x <= W + 10; x += 10) { const y = gy - 14 - 12 * Math.sin((x + cam * 0.7) / 60) - 5 * Math.sin((x + cam * 0.7) / 23); ptsN.push([x, y]); c.lineTo(x, y); } c.lineTo(W, gy); c.closePath(); c.fill();
     c.beginPath(); ptsN.forEach(function (p, i) { i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.stroke(); }
   { const fg = c.createLinearGradient(0, gy - 90, 0, gy); fg.addColorStop(0, 'rgba(255,255,255,0)'); fg.addColorStop(1, 'rgba(255,255,255,.2)'); c.fillStyle = fg; c.fillRect(0, gy - 90, W, 90); }
-  if (th.snow) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = ((i * 97 + t * 14 * (0.5 + hash(i)) - cam * 0.3) % W + W) % W, sy = ((i * 53 + t * 40 * (0.5 + hash(i + 9))) % gy); c.beginPath(); c.arc(sx, sy, 1.5 + hash(i + 3) * 1.5, 0, TAU); c.fill(); } }
+  if (th.snow && !lite) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { const sx = ((i * 97 + t * 14 * (0.5 + hash(i)) - cam * 0.3) % W + W) % W, sy = ((i * 53 + t * 40 * (0.5 + hash(i + 9))) % gy); c.beginPath(); c.arc(sx, sy, 1.5 + hash(i + 3) * 1.5, 0, TAU); c.fill(); } }
 };
 
 /* drawn IN FRONT of the action: drifting weather, dark foreground plants, soft vignette */
 const AMB = ['leaf', 'bubble', 'sand', 'snow', 'ember', 'leaf', 'spark', 'none', 'wisp', 'spark', 'firefly', 'sand', 'spark', 'snow', 'ember'];
 SP.worldFront = function (c, W, Hh, gy, cam, ti, t) {
+  const lite = !!(CC.fx && CC.fx.low);
   const k = AMB[ti % AMB.length];
-  for (let i = 0; i < 26 && k !== 'none'; i++) {
+  for (let i = 0; i < 26 && k !== 'none' && !lite; i++) {
     const r1 = hash(i * 5.1 + 1), r2 = hash(i * 7.7 + 2), r3 = hash(i * 3.3 + 3);
     let x = ((r1 * W * 1.4 + t * (10 + r2 * 30) * (k === 'sand' ? 5 : k === 'ember' ? 0.4 : 1) - cam * 0.9) % (W + 60) + W + 60) % (W + 60) - 30, y;
     if (k === 'ember' || k === 'bubble' || k === 'spark') y = ((r2 * Hh - t * (12 + r3 * 26)) % Hh + Hh) % Hh; else y = ((r2 * Hh + t * (14 + r3 * 24)) % Hh + Hh) % Hh;
@@ -191,13 +193,13 @@ SP.worldFront = function (c, W, Hh, gy, cam, ti, t) {
     else { c.fillStyle = '#e8e8ff'; c.fillRect(x, y, 2, 2); }
   }
   c.globalAlpha = 1;
-  if (ti % 15 === 10) { c.strokeStyle = 'rgba(210,230,255,.45)'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 46; i++) { const rx = ((hash(i * 3.1) * (W + 80) + t * 120 - cam * 0.3) % (W + 80) + W + 80) % (W + 80) - 40, ry = ((hash(i * 5.7) * Hh + t * 520) % Hh); c.moveTo(rx, ry); c.lineTo(rx - 5, ry + 16); } c.stroke(); }
+  if (ti % 15 === 10 && !lite) { c.strokeStyle = 'rgba(210,230,255,.45)'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 46; i++) { const rx = ((hash(i * 3.1) * (W + 80) + t * 120 - cam * 0.3) % (W + 80) + W + 80) % (W + 80) - 40, ry = ((hash(i * 5.7) * Hh + t * 520) % Hh); c.moveTo(rx, ry); c.lineTo(rx - 5, ry + 16); } c.stroke(); }
   c.fillStyle = 'rgba(8,8,30,.38)';
   for (let i = Math.floor(cam * 1.25 / 140) - 1; i < Math.floor(cam * 1.25 / 140) + Math.ceil(W / 140) + 2; i++) {
     const x = i * 140 + hash(i * 2.1) * 60 - cam * 1.25, h = 14 + hash(i * 3.7) * 26;
     c.beginPath(); c.moveTo(x - 14, Hh); c.quadraticCurveTo(x - 4, Hh - h, x + 2, Hh - h * 1.2); c.quadraticCurveTo(x + 6, Hh - h * 0.5, x + 18, Hh); c.closePath(); c.fill();
   }
-  { const th2 = SP.THEMES[ti % SP.THEMES.length]; if (th2.orb) { c.save(); c.globalCompositeOperation = 'lighter'; const bg = c.createRadialGradient(th2.orb[1], th2.orb[2], 10, th2.orb[1], th2.orb[2], 420); bg.addColorStop(0, 'rgba(255,230,170,.16)'); bg.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = bg; c.fillRect(0, 0, W, Hh); c.restore(); } }
+  { const th2 = SP.THEMES[ti % SP.THEMES.length]; if (th2.orb && !lite) { c.save(); c.globalCompositeOperation = 'lighter'; const bg = c.createRadialGradient(th2.orb[1], th2.orb[2], 10, th2.orb[1], th2.orb[2], 420); bg.addColorStop(0, 'rgba(255,230,170,.16)'); bg.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = bg; c.fillRect(0, 0, W, Hh); c.restore(); } }
   c.drawImage(cached('vig', W, Hh, function (k) { const v = k.createRadialGradient(W / 2, Hh / 2, Hh * 0.45, W / 2, Hh / 2, W * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,20,.38)'); k.fillStyle = v; k.fillRect(0, 0, W, Hh); }), 0, 0);
 };
 /* ground block from x0 to x1 (world coords): layered soil with strata, lit grassy lip, stones and tufts */

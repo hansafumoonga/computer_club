@@ -396,10 +396,20 @@ function mount(host) {
   function group(label) { const g = el('div', 'sh-grp'); g.appendChild(el('span', 'gl', label)); return g; }
   function btn(g, id, label, title, fn, cls) { const b = tbtn(label, title, cls); b.dataset.id = id; ctl[id] = b; b.addEventListener('click', function (e) { e.stopPropagation(); fn(b); }); g.insertBefore(b, g.querySelector('.gl')); return b; }
   function selectCtl(g, id, title, items, fn, cls) { const s = el('select', 'sh-sel ' + (cls || '')); s.title = title; s.setAttribute('aria-label', title); items.forEach(function (it) { const o = el('option', null, it[1]); o.value = it[0]; s.appendChild(o); }); ctl[id] = s; s.dataset.id = id; s.addEventListener('change', function () { fn(s.value); focusGrid(); }); g.insertBefore(s, g.querySelector('.gl')); return s; }
-  function panel(id, name) { const t = el('button', 'sh-tab', name); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.tab = id; tabs.appendChild(t); const p = el('div', 'sh-panel'); p.dataset.tab = id; p.setAttribute('role', 'tabpanel'); panels.appendChild(p); t.addEventListener('click', function () { showTab(id); }); return p; }
+  function panel(id, name) { const t = el('button', 'sh-tab', name); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.tab = id; tabs.appendChild(t); const p = el('div', 'sh-panel'); p.dataset.tab = id; p.setAttribute('role', 'tabpanel'); panels.appendChild(p); t.addEventListener('click', function () { showTab(id); if (folded) setFold(false); }); return p; }   // a tab opens a hidden ribbon again
   function showTab(id) { tabs.querySelectorAll('.sh-tab').forEach(function (t) { const on = t.dataset.tab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); }); panels.querySelectorAll('.sh-panel').forEach(function (p) { p.hidden = p.dataset.tab !== id; }); closePop(); }
   function menu(g, id, label, title, items) { return btn(g, id, label, title, function (b) { popover(b, function (p) { items.forEach(function (it) { const x = tbtn(it[0], it[0]); x.classList.add('wide'); x.addEventListener('click', function () { closePop(); it[1](); }); p.appendChild(x); }); }); }); }
   const home = panel('home', 'Home'), ins = panel('insert', 'Insert'), dat = panel('data', 'Data'), vw = panel('view', 'View');
+  /* the ribbon can be hidden to give the grid more room, as in Excel: the ▲ button (or CTRL + F1) hides it, ▼ or any tab shows it again */
+  let folded = false; const fold = el('button', 'sh-fold'); fold.type = 'button'; tabs.appendChild(fold);
+  function setFold(on) {
+    folded = !!on; panels.hidden = folded; closePop(); fold.textContent = folded ? '▼' : '▲';
+    fold.title = folded ? 'Show the ribbon (Ctrl+F1)' : 'Hide the ribbon (Ctrl+F1)'; fold.setAttribute('aria-label', fold.title); fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+    CC.keep.save('sh_ribbon', folded);
+  }
+  fold.addEventListener('click', function () { setFold(!folded); focusGrid(); });
+  setFold(CC.keep.load('sh_ribbon') === true);
+  root.addEventListener('keydown', function (e) { if (e.key === 'F1' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); setFold(!folded); } }, true);   // also while a cell is being typed in
   let g = group('Clipboard'); home.appendChild(g);
   menu(g, 'paste', '📋 Paste ▾', 'Paste', [['Paste everything', function () { pasteButton('all'); }], ['Paste values only', function () { pasteButton('values'); }], ['Paste formulas only', function () { pasteButton('formulas'); }], ['Paste formatting only', function () { pasteButton('formats'); }]]);
   btn(g, 'cut', '✂ Cut', 'Cut (Ctrl+X)', function () { writeClip(null, true); }); btn(g, 'copy', '⧉ Copy', 'Copy (Ctrl+C)', function () { writeClip(null, false); }); btn(g, 'undo', '↶', 'Undo (Ctrl+Z)', doUndo); btn(g, 'redo', '↷', 'Redo (Ctrl+Y)', doRedo);

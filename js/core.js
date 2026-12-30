@@ -210,11 +210,14 @@ CC.Particles.prototype.draw = function (ctx) {
 CC.Particles.prototype.clear = function () { this.list.length = 0; };
 
 /* ---------- Game loop helper (dt clamped; pauses with the tab) ---------- */
+CC.fx = { low: false };      // true on a computer that cannot keep up: the drawings leave out what only adds sparkle (stars, sun rays, weather...)
 CC.createLoop = function (update, draw) {
-  let raf = 0, last = 0, running = false;
+  let raf = 0, last = 0, running = false, spanMs = 0, spanN = 0;
   function frame(ts) {
     if (!running) return;
-    const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
+    const ms = ts - last, dt = Math.min(0.05, Math.max(0, ms / 1000)); last = ts;
+    /* 3 seconds of play at under about 33 frames a second (one-off hitches, pauses and a hidden page are not counted): lighter drawings from then on */
+    if (!CC.fx.low && !CC.paused && !document.hidden && ms > 0 && ms < 250) { spanMs += ms; spanN++; if (spanMs >= 3000) { if (spanMs / spanN > 30) CC.fx.low = true; spanMs = 0; spanN = 0; } }
     if (!CC.paused) update(dt);          // paused: the picture stays, nothing moves
     draw();
     raf = requestAnimationFrame(frame);
