@@ -87,8 +87,9 @@ FILES
                     The menu cards, the level tabs, the game headings, the level banners and intro screens and the Jump / Blaster / Commando HUDs all use them. To change one, edit its emblem in js/icons.js (E.<game id>, SCENE[<stage>]).
   js/piano.js  jump.js  blaster.js  commando.js  pattern.js  fruit.js  words.js   one file per game
   js/main.js        year/game picker + keyboard routing. YEARS = which games each year gets; MODES = the game cards.
-  css/festive.css  festive/         Christmas and New Year dressing of the home page (snow, moon, sleigh, Santa, tree, "Welcome to", the greeting).
-                    To take it away: delete both and the lines marked "festive" in index.html.
+  css/festive.css  js/festive.js  festive/   Christmas and New Year dressing of the home page (snow, moon, sleigh, Santa, tree, "Welcome to", the greeting,
+                    quiet Jingle Bells with a music button, and Santa's dance: a video in a pop-up that opens with the page).
+                    To take it away: delete these and the lines marked "festive" in index.html.
 
 WHERE TO CHANGE DIFFICULTY  (each file starts with a block labelled "TEACHER SETTINGS")
   Commando Run  js/commando.js
