@@ -1,0 +1,62 @@
+/* festive.css - Christmas and New Year dressing for the home page only.
+   To take it away after the holidays: delete this file, the festive folder and the lines marked "festive" in index.html. */
+
+/* "Welcome to" above the keycap name, and the greeting below it */
+.xmas-welcome{position:relative;z-index:1;margin:clamp(12px,2.6vh,28px) 0 0;font-size:clamp(.9rem,min(2.2vw,2.6vh),1.3rem);font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#d9dcff;text-indent:.32em}
+.landing .xmas-welcome + .logo{margin-top:clamp(8px,1.6vh,16px)}
+.xmas-greet{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.6em;margin:calc(clamp(14px,2.8vh,28px)*-.3) 0 clamp(14px,2.6vh,26px);padding:0 12px;
+  font-size:clamp(1rem,min(2.7vw,3.1vh),1.55rem);font-weight:800;letter-spacing:.03em;text-align:center}
+.xmas-greet span{text-wrap:balance;background:linear-gradient(180deg,#fff6cf 0%,#ffd86b 55%,#e9a92a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xmas-greet em{font-weight:600;color:#cfd3ff;-webkit-text-fill-color:#cfd3ff;padding:0 .15em}
+.xmas-greet::before,.xmas-greet::after{content:'';flex:none;width:clamp(26px,5vw,64px);height:2px;background:linear-gradient(90deg,transparent,#ffd86b)}
+.xmas-greet::after{background:linear-gradient(90deg,#ffd86b,transparent)}
+@media (max-width:560px){.xmas-greet::before,.xmas-greet::after{display:none}}
+
+/* a Santa hat on the first key of the name (it bobs with the key) */
+.landing #logo1 .kcl:first-child{position:relative}
+.landing #logo1 .kcl:first-child::before{content:'';position:absolute;left:-30%;top:-50%;width:96%;height:76%;transform:rotate(-18deg);pointer-events:none;background:url(../festive/hat.svg) no-repeat center/contain}
+
+/* the snow takes the place of the keys that float up the sides, so the page stays calm */
+.landing .drift{display:none}
+
+/* the night sky: soft snow, the moon, and now and then Santa's sleigh flying past */
+.xmas-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+/* three sheets of snow, each a repeated tile sliding down by one tile height and starting again: three things move instead of dozens */
+.xmas-snow b{position:absolute;left:0;right:0;top:calc(var(--t)*-1);height:calc(100% + var(--t));background:url(../festive/snow-far.svg) repeat;animation:xmasFall var(--d) linear infinite}
+.xmas-snow .far{--t:240px;--d:16s;opacity:.45}
+.xmas-snow .mid{--t:320px;--d:12s;opacity:.7;background-image:url(../festive/snow-mid.svg);background-position:90px 40px}
+.xmas-snow .near{--t:420px;--d:9s;opacity:.85;background-image:url(../festive/snow-near.svg);background-position:200px 120px}
+@keyframes xmasFall{to{transform:translateY(var(--t))}}
+.xmas-moon{position:absolute;top:clamp(74px,14vh,130px);right:7%;width:clamp(44px,9vh,84px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 34% 38%,rgba(214,200,150,.55) 0 9%,transparent 10%),radial-gradient(circle at 62% 64%,rgba(214,200,150,.45) 0 12%,transparent 13%),radial-gradient(circle at 66% 30%,rgba(214,200,150,.4) 0 6%,transparent 7%),radial-gradient(circle at 40% 40%,#fffdf0,#f4e4ad);
+  box-shadow:0 0 30px 8px rgba(255,236,170,.28),0 0 90px 30px rgba(255,236,170,.12)}
+.xmas-sleigh{position:absolute;top:clamp(84px,16vh,150px);left:0;width:clamp(150px,17vw,250px);opacity:.9;transform:translateX(110vw);animation:xmasFly 30s linear 2s infinite}
+@keyframes xmasFly{0%{transform:translate(110vw,20px);opacity:.9}38%{transform:translate(-30vw,-34px);opacity:.9}38.1%,100%{transform:translate(-30vw,-34px);opacity:0}}
+@media (max-width:999px){.xmas-moon{display:none}}
+
+/* Santa and a Christmas tree on soft snow in the two bottom corners, beside the line at the foot of the page */
+.xmas-santa,.xmas-tree{position:absolute;bottom:4px;height:clamp(110px,min(26vh,13vw),230px);z-index:1;pointer-events:none}
+.xmas-santa{left:clamp(8px,2.4vw,40px);aspect-ratio:240/290;overflow:hidden}   /* the turning arm layer must not make the page scroll */
+.xmas-tree{right:clamp(8px,2.4vw,40px);aspect-ratio:220/290}
+.xmas-santa img,.xmas-tree img{position:absolute;inset:0;width:100%;height:100%}
+/* the waving arm and the tree's lights are layers of their own: turning or fading a layer is cheap, redrawing an animated picture is not */
+.xmas-santa .arm{transform-origin:67.5% 40.7%;animation:santaWave 1.8s ease-in-out infinite}
+@keyframes santaWave{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-14deg)}}
+.xmas-tree .lights{animation:xmasTwinkle 2.4s ease-in-out infinite}
+@keyframes xmasTwinkle{50%{opacity:.2}}
+.xmas-sky::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60px;
+  background:radial-gradient(ellipse 200px 40px at 9% 100%,#eef2fd 0 55%,rgba(238,242,253,0) 72%),radial-gradient(ellipse 200px 40px at 91% 100%,#eef2fd 0 55%,rgba(238,242,253,0) 72%)}
+@media (max-width:1180px){.xmas-santa,.xmas-tree,.xmas-sky::after{display:none}}   /* the year cards fill the middle: no room beside them */
+
+/* the welcome line and the greeting take some height: on screens up to 860 px tall the year cards get a little smaller, so all six stay in view */
+@media (max-height:860px) and (min-height:621px) and (min-width:481px){   /* (620 px and less already has its own smaller cards) */
+  .year-cards{gap:14px}
+  .year-card{padding:12px 10px 10px}
+  .year-card .yk{width:56px;height:56px;font-size:2.2rem;border-radius:16px}
+  .year-card .yn{font-size:1.25rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .xmas-snow,.xmas-sleigh{display:none}
+  .xmas-santa .arm,.xmas-tree .lights{animation:none}
+}

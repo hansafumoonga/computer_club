@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 290">
+  <!-- small lights that twinkle (a layer of its own: css/festive.css fades it in and out) -->
+  <g fill="#fff3b0"><g><circle cx="104" cy="108" r="2.2"/><circle cx="90" cy="160" r="2.2"/><circle cx="138" cy="158" r="2.2"/><circle cx="76" cy="212" r="2.2"/><circle cx="152" cy="212" r="2.2"/></g>
+  <g><circle cx="120" cy="104" r="2.2"/><circle cx="102" cy="150" r="2.2"/><circle cx="124" cy="190" r="2.2"/><circle cx="118" cy="226" r="2.2"/><circle cx="58" cy="206" r="2.2"/></g>
+  <g><circle cx="110" cy="66" r="2.2"/><circle cx="96" cy="192" r="2.2"/><circle cx="150" cy="166" r="2.2"/><circle cx="86" cy="232" r="2.2"/><circle cx="160" cy="206" r="2.2"/></g></g>
+
+</svg>

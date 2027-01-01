@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 290">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3bb26a"/><stop offset=".55" stop-color="#1f7f48"/><stop offset="1" stop-color="#0f5130"/></linearGradient>
+    <linearGradient id="leafD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a6a3d"/><stop offset="1" stop-color="#0c4026"/></linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4f311a"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c532"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff1a6" stop-opacity=".9"/><stop offset="1" stop-color="#fff1a6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bR" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff9aa6"/><stop offset=".5" stop-color="#e0243f"/><stop offset="1" stop-color="#8a0b1f"/></radialGradient>
+    <radialGradient id="bB" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#b9d6ff"/><stop offset=".5" stop-color="#3f7fe0"/><stop offset="1" stop-color="#1c3f8a"/></radialGradient>
+    <radialGradient id="bG" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#a8780a"/></radialGradient>
+    <radialGradient id="bP" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ecd9ff"/><stop offset=".5" stop-color="#a06be0"/><stop offset="1" stop-color="#5a2d94"/></radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <ellipse cx="110" cy="276" rx="104" ry="12" fill="url(#shadow)"/>
+  <rect x="98" y="226" width="24" height="40" rx="3" fill="url(#trunk)"/>
+
+  <!-- three layers of branches, darker underneath, with snow on the tips -->
+  <path d="M110 150 L188 240 Q110 256 32 240 Z" fill="url(#leafD)"/>
+  <path d="M110 140 L184 232 Q160 224 146 236 Q128 222 110 236 Q92 222 74 236 Q60 224 36 232 Z" fill="url(#leaf)"/>
+  <path d="M110 96 L166 178 Q110 192 54 178 Z" fill="url(#leafD)"/>
+  <path d="M110 88 L162 170 Q144 164 132 174 Q120 162 110 174 Q100 162 88 174 Q76 164 58 170 Z" fill="url(#leaf)"/>
+  <path d="M110 44 L146 118 Q110 128 74 118 Z" fill="url(#leafD)"/>
+  <path d="M110 38 L142 110 Q130 106 122 114 Q116 106 110 114 Q104 106 98 114 Q90 106 78 110 Z" fill="url(#leaf)"/>
+  <path d="M36 232 Q46 226 56 230 Q62 236 74 236 M146 236 Q158 236 164 230 Q174 226 184 232 M58 170 Q68 166 76 168 M132 174 Q144 166 162 170 M78 110 Q86 106 94 110 M124 112 Q132 106 142 110" stroke="#f4f7ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+
+  <!-- garlands -->
+  <path d="M84 100 Q112 118 136 96" stroke="url(#gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>
+  <path d="M68 150 Q112 176 154 146" stroke="url(#gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>
+  <path d="M50 206 Q112 236 172 200" stroke="url(#gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>
+
+  <!-- baubles -->
+  <circle cx="96" cy="124" r="7" fill="url(#bR)"/><circle cx="130" cy="132" r="6.5" fill="url(#bB)"/><circle cx="112" cy="84" r="5.5" fill="url(#bG)"/>
+  <circle cx="80" cy="184" r="7.5" fill="url(#bG)"/><circle cx="112" cy="168" r="7" fill="url(#bP)"/><circle cx="146" cy="186" r="7.5" fill="url(#bR)"/>
+  <circle cx="62" cy="228" r="8" fill="url(#bB)"/><circle cx="100" cy="218" r="8" fill="url(#bR)"/><circle cx="136" cy="222" r="8" fill="url(#bG)"/><circle cx="168" cy="230" r="7.5" fill="url(#bP)"/>
+
+  <!-- star -->
+  <circle cx="110" cy="32" r="26" fill="url(#halo)"/>
+  <path d="M110 12 L115.9 25.9 L131 27.3 L119.6 37.2 L123 52 L110 44.2 L97 52 L100.4 37.2 L89 27.3 L104.1 25.9 Z" fill="url(#gold)" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/>
+
+  <!-- presents -->
+  <rect x="40" y="244" width="40" height="30" rx="3" fill="#2f7fd8"/><rect x="56" y="244" width="8" height="30" fill="#ffd23f"/><rect x="40" y="254" width="40" height="7" fill="#ffd23f"/>
+  <path d="M60 244 q-12 -12 -4 -16 q8 4 4 16 q12 -10 16 -2 q-8 8 -16 2z" fill="#ffd23f"/>
+  <rect x="140" y="236" width="34" height="38" rx="3" fill="#e0243f"/><rect x="153" y="236" width="8" height="38" fill="#f4f7ff"/>
+  <path d="M157 236 q-11 -11 -3 -15 q7 4 3 15 q11 -9 15 -1 q-7 7 -15 1z" fill="#f4f7ff"/>
+  <rect x="172" y="254" width="26" height="20" rx="3" fill="#a06be0"/><rect x="182" y="254" width="6" height="20" fill="#6bcb77"/>
+</svg>

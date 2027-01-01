@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 290">
+  <!-- Santa's waving arm: a layer of its own, turned by css/festive.css (cheaper than an animated picture) -->
+  <defs>
+    <radialGradient id="coat" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#f0384f"/><stop offset=".6" stop-color="#c8162f"/><stop offset="1" stop-color="#8a0b1f"/></radialGradient>
+    <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8283f"/><stop offset="1" stop-color="#9c0d22"/></linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6dcec"/></linearGradient>
+    <radialGradient id="beard" cx="50%" cy="20%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef1f8"/><stop offset="1" stop-color="#c9d0e2"/></radialGradient>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#ffdcc4"/><stop offset="1" stop-color="#eaa987"/></radialGradient>
+    <radialGradient id="nose" cx="40%" cy="35%" r="60%"><stop offset="0" stop-color="#ffb9a3"/><stop offset="1" stop-color="#e07a62"/></radialGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7f8f" stop-opacity=".55"/><stop offset="1" stop-color="#ff7f8f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a4a"/><stop offset="1" stop-color="#111118"/></linearGradient>
+    <linearGradient id="belt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2b22"/><stop offset="1" stop-color="#17110d"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+    <radialGradient id="sack" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#b8834f"/><stop offset="1" stop-color="#6e4422"/></radialGradient>
+    <linearGradient id="glove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c8f5a"/><stop offset="1" stop-color="#1d5a35"/></linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- waving arm -->
+  <g>
+    <path d="M158 114 Q186 100 194 62" stroke="url(#sleeve)" stroke-width="24" fill="none" stroke-linecap="round"/>
+    <ellipse cx="195" cy="56" rx="15" ry="8" fill="url(#fur)" transform="rotate(-78 195 56)"/>
+    <path d="M186 48 Q182 30 190 24 Q196 20 200 28 L202 38 Q210 34 212 42 Q212 50 204 54 Q194 58 186 48 Z" fill="url(#glove)"/>
+  </g>
+</svg>

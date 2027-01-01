@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <!-- one tile of snow; css/festive.css repeats it and slides it down -->
+  <defs><radialGradient id="f"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <g fill="url(#f)"><circle cx="144" cy="148" r="4.7"/><circle cx="191" cy="74" r="5.3"/></g>
+</svg>
