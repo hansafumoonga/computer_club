@@ -88,7 +88,7 @@ FILES
   js/piano.js  jump.js  blaster.js  commando.js  pattern.js  fruit.js  words.js   one file per game
   js/main.js        year/game picker + keyboard routing. YEARS = which games each year gets; MODES = the game cards.
   css/festive.css  js/festive.js  festive/   Christmas and New Year dressing of the home page (snow, moon, sleigh, Santa, tree, "Welcome to", the greeting,
-                    quiet Jingle Bells with a music button, and Santa's dance: a video in a pop-up that opens with the page).
+                    and Santa's dance: a video with quiet Jingle Bells, in a pop-up that opens with the page; the music plays only with the video).
                     To take it away: delete these and the lines marked "festive" in index.html.
 
 WHERE TO CHANGE DIFFICULTY  (each file starts with a block labelled "TEACHER SETTINGS")
