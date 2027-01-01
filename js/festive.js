@@ -15,8 +15,8 @@
   if (still) vid.controls = true;         // reduced motion: the video waits to be played
 
   function showing() { return !pop.hidden && !home.hidden && !document.hidden; }
-  function playMusic() {                  // in step with the video
-    if (!showing() || (still && vid.paused)) return;
+  function playMusic() {                  // in step with the video, and only while its pictures are actually moving (not while it is still loading)
+    if (!showing() || vid.paused || vid.readyState < 3) return;
     if (Math.abs(music.currentTime - vid.currentTime) > 0.3) music.currentTime = vid.currentTime;
     const p = music.play(); if (p && p.catch) p.catch(function () { });   // blocked until the first click: tried again then
   }
@@ -43,7 +43,14 @@
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePop(); }
     else if (e.key === 'Tab') { e.preventDefault(); popX.focus(); }                        // the close button is the only thing to reach
   }, true);
-  vid.addEventListener('play', playMusic); vid.addEventListener('pause', function () { music.pause(); });   // (with controls, when motion is reduced)
+  /* the video is large: on a slow connection it can stop to load more. The music waits with it and is put back in step whenever they drift apart */
+  vid.addEventListener('playing', playMusic);
+  vid.addEventListener('waiting', function () { music.pause(); });
+  vid.addEventListener('pause', function () { music.pause(); });
+  vid.addEventListener('timeupdate', function () {
+    if (!music.paused && Math.abs(music.currentTime - vid.currentTime) > 0.5) music.currentTime = vid.currentTime;
+    else if (music.paused && showing() && !vid.paused) playMusic();       // the music was blocked or waiting: join in when it can
+  });
   new MutationObserver(sync).observe(home, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', sync);
 
